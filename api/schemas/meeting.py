@@ -34,11 +34,12 @@ class MeetingCreate(BaseModel):
                 "최소 한 가지 기능을 선택해야 합니다."
             )
 
-        if self.use_whenwe:
-            if not self.start_date or not self.end_date:
-                raise ValueError(
-                    "WhenWe 사용 시 시작일과 종료일이 필요합니다."
-                )
+        if (self.start_date is None) != (
+            self.end_date is None
+        ):
+            raise ValueError(
+                "시작일과 종료일은 함께 입력해야 합니다."
+            )
 
         if self.start_date and self.end_date:
             if self.start_date > self.end_date:
