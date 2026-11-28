@@ -6,7 +6,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.db import async_engine, get_db
-
+from api.routers import meeting
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -20,6 +20,8 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+
+app.include_router(meeting.router)
 
 
 @app.get("/")
