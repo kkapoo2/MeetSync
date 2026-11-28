@@ -6,6 +6,8 @@ services:
       - "8000:8000"
     volumes:
       - ./api:/src/api
+      - ./alembic:/src/alembic
+      - ./alembic.ini:/src/alembic.ini
     env_file:
       - .env
     depends_on:
