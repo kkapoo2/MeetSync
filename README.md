@@ -25,7 +25,7 @@
 
 - Git
 - Docker Desktop
-- Visual Studio Code (권장)
+- Visual Studio Code
 
 ### 2. Environment Setup
 
@@ -52,14 +52,8 @@ docker compose up --build -d
 docker compose down
 ```
 
-## Project Status
+## API Documentation
 
-- [x] 프로젝트 초기 구조 구성
-- [x] Docker 개발 환경 구축
-- [x] FastAPI 실행 환경 구축
-- [ ] SQLAlchemy 데이터베이스 연결
-- [ ] ERD 설계 및 Alembic 설정
-- [ ] Backend 개발
-- [ ] Frontend 개발
-- [ ] 외부 API 연동
-- [ ] 테스트 및 배포
+- [API 명세서](docs/API.md)
+- [Swagger UI](http://localhost:8000/docs)
+- [OpenAPI JSON](http://localhost:8000/openapi.json)
