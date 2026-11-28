@@ -13,7 +13,8 @@ from api.schemas.meeting import (
     MeetingResponse,
     MeetingCreateResponse,
 )
-
+from api.models.member import Member
+from api.dependencies.auth import get_meeting_member
 
 router = APIRouter(
     prefix="/meetings",
@@ -58,10 +59,14 @@ async def create_meeting(
 )
 async def get_meeting(
     meeting_id: int,
+    current_member: Member = Depends(
+        get_meeting_member
+    ),
     db: AsyncSession = Depends(get_db),
 ):
     meeting = await meeting_crud.get_meeting(
-        db, meeting_id
+        db,
+        meeting_id,
     )
 
     if meeting is None:
