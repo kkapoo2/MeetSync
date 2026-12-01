@@ -126,14 +126,50 @@
   color: #a492b4;
   margin-top: 15px;
 }
-.qr-placeholder > span {
-  font-size: 10px;
+.invite-qr-slot {
+  flex: 0 0 104px;
+  width: 104px;
+  height: 104px;
+  padding: 8px;
+  border: 1px solid #eee5f6;
+  border-radius: 9px;
+  background: #fff;
 }
-.qr-placeholder small {
+.invite-qr-slot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.invite-qr-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  border: 1px dashed #e5dbea;
+  border-radius: 5px;
+}
+.invite-qr-empty > span {
+  font-size: 8px;
+}
+.invite-qr-description {
+  min-width: 0;
+}
+.invite-qr-description strong {
+  display: block;
+  font-size: 10px;
+  font-weight: 550;
+  line-height: 1.7;
+}
+.invite-qr-description > span {
   display: block;
   font-size: 8px;
   color: #bcafc7;
   margin-top: 5px;
+  line-height: 1.8;
 }
 .modal > .button + .button {
   margin-top: 10px;

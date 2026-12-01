@@ -1,14 +1,15 @@
 import Button from "../components/common/Button.jsx";
 import Icon from "../components/common/Icon.jsx";
 import Avatars from "../components/common/Avatars.jsx";
-import { features } from "../data/mockData.js";
 import { useMeeting } from "../state/MeetingContext.jsx";
 import DashboardPage from "./DashboardPage.jsx";
 import WhenWePage from "./WhenWePage.jsx";
 import HalfwayPage from "./HalfwayPage.jsx";
 import PickTogetherPage from "./PickTogetherPage.jsx";
 export default function WorkspacePage() {
-  const { setView, group, tab, setTab, copy } = useMeeting();
+  const { setView, group, tab, setTab, copy, enabledFeatures } = useMeeting();
+  // Feature IDs stay stable even when preceding tabs are not enabled.
+  const activeTab = tab === 0 || enabledFeatures.some((feature) => feature.id === tab) ? tab : 0;
   return (
     <main className="workspace section-shell">
       <button className="back-link" onClick={() => setView("landing")}>
@@ -36,17 +37,21 @@ export default function WorkspacePage() {
         </span>
       </div>
       <div className="workspace-tabs">
-        {["모임 대시보드", "WhenWe", "Halfway", "PickTogether"].map((name, i) => (
-          <button className={tab === i ? "active" : ""} onClick={() => setTab(i)} key={name}>
-            {i > 0 && <Icon name={features[i - 1].icon} size={17} />}
-            {name}
+        {[{ id: 0, name: "모임 대시보드" }, ...enabledFeatures].map((feature) => (
+          <button
+            className={activeTab === feature.id ? "active" : ""}
+            onClick={() => setTab(feature.id)}
+            key={feature.id}
+          >
+            {feature.icon && <Icon name={feature.icon} size={17} />}
+            {feature.name}
           </button>
         ))}
       </div>
-      {tab === 0 && <DashboardPage />}
-      {tab === 1 && <WhenWePage />}
-      {tab === 2 && <HalfwayPage />}
-      {tab === 3 && <PickTogetherPage />}
+      {activeTab === 0 && <DashboardPage />}
+      {activeTab === 1 && <WhenWePage />}
+      {activeTab === 2 && <HalfwayPage />}
+      {activeTab === 3 && <PickTogetherPage />}
     </main>
   );
 }
