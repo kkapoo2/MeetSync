@@ -2,7 +2,7 @@ import TextInput from "../common/TextInput.jsx";
 import Button from "../common/Button.jsx";
 import Icon from "../../components/common/Icon.jsx";
 import { useMeeting } from "../../state/MeetingContext.jsx";
-export default function MeetingModal() {
+export default function MeetingModal({ inviteQrSrc = "" }) {
   const { modal, setModal, group, setGroup, code, setCode, notify, openDemo, copy } = useMeeting();
   return (
     modal && (
@@ -103,11 +103,24 @@ export default function MeetingModal() {
                 </button>
               </div>
               <div className="qr-placeholder">
-                <Icon name="link" size={24} />
-                <span>
-                  초대 링크로 간편하게 참여하세요.
-                  <small>QR 코드 공유는 정식 서비스에서 지원 예정이에요.</small>
-                </span>
+                <div className="invite-qr-slot">
+                  {inviteQrSrc ? (
+                    <img src={inviteQrSrc} alt="모임 참여용 초대 QR 코드" />
+                  ) : (
+                    <div className="invite-qr-empty" aria-label="초대 QR 이미지가 들어갈 공간">
+                      <Icon name="link" size={24} />
+                      <span>QR 코드 영역</span>
+                    </div>
+                  )}
+                </div>
+                <div className="invite-qr-description">
+                  <strong>QR 코드로 참여해요</strong>
+                  <span>
+                    {inviteQrSrc
+                      ? "카메라로 스캔하면 바로 모임에 참여할 수 있어요."
+                      : "초대 QR 이미지가 표시될 공간이에요."}
+                  </span>
+                </div>
               </div>
               <Button className="button secondary" onClick={copy}>
                 <Icon name="link" size={17} /> 초대 링크 복사

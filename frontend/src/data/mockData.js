@@ -12,6 +12,7 @@ export const features = [
   {
     id: 1,
     name: "WhenWe",
+    setupLabel: "만날 시간",
     label: "시간 맞추기",
     title: "모두가 되는 시간, 한눈에.",
     desc: "일일이 물어볼 필요 없이, 가능한 시간을 모아\n우리 모두에게 딱 맞는 시간을 찾아요.",
@@ -21,6 +22,7 @@ export const features = [
   {
     id: 2,
     name: "Halfway",
+    setupLabel: "만날 장소",
     label: "중간 장소 찾기",
     title: "누구에게나 공평한 만남.",
     desc: "각자의 출발지와 이동 시간을 고려해\n모두의 발걸음이 가벼워지는 곳을 추천해요.",
@@ -30,6 +32,7 @@ export const features = [
   {
     id: 3,
     name: "PickTogether",
+    setupLabel: "음식과 활동",
     label: "취향 모으기",
     title: "우리의 취향이 만나는 순간.",
     desc: "음식부터 활동까지, 함께 고르고 투표하며\n모두가 즐거운 하루를 완성해요.",

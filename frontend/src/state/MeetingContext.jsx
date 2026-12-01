@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { people } from "../data/mockData.js";
+import { people, features } from "../data/mockData.js";
 const MeetingContext = createContext(null);
 // In-memory UI state only: no API calls, persistence, or cross-user synchronization.
 export function MeetingProvider({ children }) {
@@ -16,6 +16,10 @@ export function MeetingProvider({ children }) {
     (new URLSearchParams(window.location.search).get("invite") || "").slice(0, 6).toUpperCase(),
   );
   const [tab, setTab] = useState(0);
+  const [enabledFeatureIds, setEnabledFeatureIds] = useState(() =>
+    features.map((feature) => feature.id),
+  );
+  const enabledFeatures = features.filter((feature) => enabledFeatureIds.includes(feature.id));
   const [toast, setToast] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [votes, setVotes] = useState([]);
@@ -73,6 +77,8 @@ export function MeetingProvider({ children }) {
         setCode,
         tab,
         setTab,
+        enabledFeatures,
+        setEnabledFeatureIds,
         toast,
         submitted,
         setSubmitted,

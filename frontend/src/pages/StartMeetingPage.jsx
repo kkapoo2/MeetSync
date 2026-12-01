@@ -4,11 +4,28 @@ import TextInput from "../components/common/TextInput.jsx";
 import Card from "../components/common/Card.jsx";
 import Icon from "../components/common/Icon.jsx";
 import { useMeeting } from "../state/MeetingContext.jsx";
+import { features } from "../data/mockData.js";
 
 export default function StartMeetingPage() {
-  const { setGroup, nickname, setNickname, code, setCode, startMode, setModal, openDemo, notify } =
-    useMeeting();
+  const {
+    setGroup,
+    setNickname,
+    code,
+    setCode,
+    startMode,
+    setModal,
+    openDemo,
+    notify,
+    setEnabledFeatureIds,
+    setTab,
+    setConfirmed,
+  } = useMeeting();
   const [groupName, setGroupName] = useState("");
+  const [hostName, setHostName] = useState("");
+  const [joinNickname, setJoinNickname] = useState("");
+  const [selectedFeatureIds, setSelectedFeatureIds] = useState(() =>
+    features.map((feature) => feature.id),
+  );
   const [createError, setCreateError] = useState("");
   const [joinError, setJoinError] = useState("");
   const joinNameRef = useRef(null);
@@ -19,20 +36,27 @@ export default function StartMeetingPage() {
 
   function createMeeting(event) {
     event.preventDefault();
-    if (groupName.trim().length < 2 || nickname.trim().length < 2) {
+    if (groupName.trim().length < 2 || hostName.trim().length < 2) {
       setCreateError("모임 이름과 내 이름을 공백 제외 2자 이상 입력해 주세요.");
+      return;
+    }
+    if (!selectedFeatureIds.length) {
+      setCreateError("함께 정할 것을 한 가지 이상 선택해 주세요.");
       return;
     }
     setCreateError("");
     setGroup(groupName.trim());
-    setNickname(nickname.trim());
+    setNickname(hostName.trim());
+    setEnabledFeatureIds(selectedFeatureIds);
+    setTab(0);
+    setConfirmed(false);
     // Keep the existing mock creation-complete flow; no backend request is made.
     setModal("complete");
   }
 
   function joinMeeting(event) {
     event.preventDefault();
-    if (nickname.trim().length < 2) {
+    if (joinNickname.trim().length < 2) {
       setJoinError("닉네임을 공백 제외 2자 이상 입력해 주세요.");
       return;
     }
@@ -41,9 +65,9 @@ export default function StartMeetingPage() {
       return;
     }
     setJoinError("");
-    setNickname(nickname.trim());
+    setNickname(joinNickname.trim());
     openDemo();
-    notify(`${nickname.trim()}님, 모임에 참여했어요!`);
+    notify(`${joinNickname.trim()}님, 모임에 참여했어요!`);
   }
 
   return (
@@ -85,9 +109,9 @@ export default function StartMeetingPage() {
                 <TextInput
                   id="start-host-name"
                   placeholder="강남역 대장 토끼"
-                  value={nickname}
+                  value={hostName}
                   onChange={(event) => {
-                    setNickname(event.target.value);
+                    setHostName(event.target.value);
                     setCreateError("");
                   }}
                   required
@@ -101,11 +125,23 @@ export default function StartMeetingPage() {
               <fieldset className="start-features">
                 <legend>함께 정할 것</legend>
                 <div>
-                  {["만날 시간", "만날 장소", "음식과 활동"].map((label) => (
-                    <span key={label}>
-                      <Icon name="check" size={14} />
-                      {label}
-                    </span>
+                  {features.map((feature) => (
+                    <button
+                      type="button"
+                      key={feature.id}
+                      aria-pressed={selectedFeatureIds.includes(feature.id)}
+                      onClick={() => {
+                        setSelectedFeatureIds((current) =>
+                          current.includes(feature.id)
+                            ? current.filter((id) => id !== feature.id)
+                            : [...current, feature.id],
+                        );
+                        setCreateError("");
+                      }}
+                    >
+                      <Icon name="check" size={14} aria-hidden="true" />
+                      {feature.setupLabel}
+                    </button>
                   ))}
                 </div>
               </fieldset>
@@ -131,9 +167,9 @@ export default function StartMeetingPage() {
                     ref={joinNameRef}
                     id="start-join-name"
                     placeholder="예: 쌍문동 고라니"
-                    value={nickname}
+                    value={joinNickname}
                     onChange={(event) => {
-                      setNickname(event.target.value);
+                      setJoinNickname(event.target.value);
                       setJoinError("");
                     }}
                     required
