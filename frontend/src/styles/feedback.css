@@ -1,0 +1,31 @@
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  background: #49385d;
+  border: 1px solid #6e5681;
+  box-shadow: 0 8px 35px #38224425;
+  color: #fff;
+  padding: 15px 21px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  max-width: 90vw;
+  animation: fade-in 0.2s;
+}
+.toast svg {
+  color: #d2b5f5;
+  flex-shrink: 0;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

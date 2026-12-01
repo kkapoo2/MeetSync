@@ -1,0 +1,140 @@
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #29203660;
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+  animation: fade-in 0.2s;
+}
+.modal {
+  width: 460px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border: 1px solid #eee5f6;
+  border-radius: 20px;
+  background: #fff;
+  padding: 38px;
+  position: relative;
+  box-shadow: 0 25px 80px #30203e30;
+}
+.close-button {
+  position: absolute;
+  right: 18px;
+  top: 18px;
+  color: #b0a2bb;
+  border-radius: 50%;
+  padding: 5px;
+}
+.close-button:hover {
+  background: #f7f1fd;
+}
+.modal > .feature-icon {
+  width: 53px;
+  height: 53px;
+  border-radius: 16px;
+}
+.modal h2 {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -1px;
+  margin-top: 22px;
+}
+.modal > p {
+  font-size: 11px;
+  color: #a295ad;
+  margin-top: 11px;
+  line-height: 1.8;
+}
+.modal form {
+  margin-top: 30px;
+}
+.form-label {
+  display: block;
+  font-size: 11px;
+  color: #8a7799;
+  margin-bottom: 9px;
+}
+.form-input {
+  width: 100%;
+  border: 1px solid #e5dbea;
+  border-radius: 8px;
+  padding: 14px 13px;
+  color: #715a81;
+  font-size: 13px;
+}
+.input-hint {
+  display: block;
+  color: #b7a8c1;
+  font-size: 9px;
+  margin-top: 9px;
+}
+.modal .button {
+  width: 100%;
+  margin-top: 24px;
+  font-size: 12px;
+}
+.modal-footnote {
+  display: block;
+  text-align: center;
+  color: #baabc5;
+  font-size: 9px;
+  margin-top: 14px;
+}
+.code-input {
+  letter-spacing: 8px;
+  font-size: 23px;
+  text-align: center;
+  font-weight: 650;
+}
+.invite-code-box {
+  margin-top: 25px;
+  background: #f9f5ff;
+  border: 1px dashed #d8c1ef;
+  border-radius: 10px;
+  padding: 19px;
+  position: relative;
+}
+.invite-code-box > span {
+  display: block;
+  color: #b39ac8;
+  font-size: 9px;
+}
+.invite-code-box > strong {
+  display: block;
+  font-size: 29px;
+  letter-spacing: 7px;
+  color: #9770c4;
+  margin-top: 7px;
+}
+.invite-code-box > button {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  color: #ab8bca;
+}
+.qr-placeholder {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #faf9fc;
+  padding: 15px;
+  border-radius: 8px;
+  color: #a492b4;
+  margin-top: 15px;
+}
+.qr-placeholder > span {
+  font-size: 10px;
+}
+.qr-placeholder small {
+  display: block;
+  font-size: 8px;
+  color: #bcafc7;
+  margin-top: 5px;
+}
+.modal > .button + .button {
+  margin-top: 10px;
+}

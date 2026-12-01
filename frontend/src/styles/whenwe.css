@@ -1,0 +1,101 @@
+.calendar-dates {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin: 30px 0 20px 45px;
+  text-align: center;
+  color: #a599b0;
+  font-size: 12px;
+}
+.calendar-dates > span {
+  padding: 8px;
+}
+.calendar-dates .selected-date {
+  color: #8452d4;
+  background: #f0e7fd;
+  border-radius: 5px;
+}
+.calendar-panel .heatmap-head {
+  display: none;
+}
+.calendar-panel .heatmap-row {
+  grid-template-columns: 40px repeat(5, 1fr);
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.calendar-panel .heat-cell {
+  height: 58px;
+  font-size: 12px;
+}
+.calendar-panel .time-label {
+  font-size: 10px;
+}
+.calendar-panel .heat-1,
+.calendar-panel .heat-2 {
+  color: #a28aba;
+}
+.heat-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  margin-top: 18px;
+  font-size: 9px;
+  color: #ab9bb8;
+}
+.heat-legend i {
+  width: 13px;
+  height: 13px;
+  border-radius: 2px;
+}
+.heat-legend span {
+  margin: 0 4px;
+}
+.calendar-panel > .button {
+  margin-top: 27px;
+  width: 100%;
+  font-size: 12px;
+}
+.recommendation {
+  background: #f6efff;
+  border: 1px solid #eaddfa;
+  border-radius: 12px;
+  padding: 25px;
+}
+.recommendation .section-kicker {
+  font-size: 7px;
+  letter-spacing: 1px;
+}
+.recommendation h3 {
+  font-size: 13px;
+  margin-top: 17px;
+  font-weight: 500;
+}
+.recommendation > strong {
+  font-size: 21px;
+  color: #8d60cc;
+  display: block;
+  margin-top: 10px;
+  letter-spacing: -0.8px;
+}
+.recommendation p {
+  font-size: 10px;
+  color: #a28bb8;
+  margin-top: 8px;
+}
+.recommendation .avatars {
+  margin-top: 20px;
+}
+.participant-list {
+  margin-top: 20px;
+}
+.participant-list > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 15px;
+  font-size: 11px;
+  color: #92839e;
+}
+.participant-list .status {
+  margin-left: auto;
+}
