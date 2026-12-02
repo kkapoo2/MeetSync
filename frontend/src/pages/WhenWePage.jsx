@@ -10,7 +10,7 @@ import {
   formatShortDate,
   getRecommendedSlot,
   getScheduleSlotId,
-  WEEKDAY_LABELS,
+  getDayLabel,
 } from "../utils/schedule.js";
 export default function WhenWePage() {
   const {
@@ -42,15 +42,15 @@ export default function WhenWePage() {
         <Card className="panel calendar-panel" style={{ "--heatmap-days": scheduleDates.length }}>
           <ScheduleCalendar selectedDate={activeScheduleDate} onSelect={setActiveScheduleDate} />
           <div className="schedule-week-heading">
-            <h3>이번 주 시간표</h3>
+            <h3>선택한 7일 시간표</h3>
             <span>
               {formatShortDate(scheduleDates[0])} – {formatShortDate(scheduleDates.at(-1))}
             </span>
           </div>
           <div className="calendar-dates">
-            {scheduleDates.map((date, i) => (
+            {scheduleDates.map((date) => (
               <span className={date === activeScheduleDate ? "selected-date" : ""} key={date}>
-                {Number(date.slice(-2))} {WEEKDAY_LABELS[i]}
+                {Number(date.slice(-2))} {getDayLabel(date)}
               </span>
             ))}
           </div>
@@ -62,7 +62,7 @@ export default function WhenWePage() {
             dates={scheduleDates}
             selectedSlots={selectedSlots}
             onSelectionChange={setSelectedSlots}
-            getSlotId={getScheduleSlotId}
+            getSlotId={(row, column) => getScheduleSlotId(row, scheduleDates[column])}
           />
           <div className="heat-legend">
             <span>가능한 인원</span>
@@ -111,7 +111,7 @@ export default function WhenWePage() {
             <p>
               {recommendation
                 ? `${formatShortDate(recommendation.date)} · ${people.length}명 중 ${recommendation.count}명 참석 가능`
-                : "이 주의 일정을 제출하면 추천 시간을 확인할 수 있어요."}
+                : "선택한 기간의 일정을 제출하면 추천 시간을 확인할 수 있어요."}
             </p>
             <Avatars />
           </div>
