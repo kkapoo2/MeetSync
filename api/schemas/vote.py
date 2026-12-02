@@ -49,6 +49,13 @@ class VoteResultItem(BaseModel):
     vote_count: int = Field(ge=0)
     vote_percent: float = Field(ge=0, le=100)
 
+
+#최다 득표 추천 결과
+class VoteRecommendation(BaseModel):
+    food: list[VoteResultItem]
+    activity: list[VoteResultItem]
+
+
 #모임 전체 투표 결과
 class VoteResultResponse(BaseModel):
     meeting_id: int
@@ -57,3 +64,7 @@ class VoteResultResponse(BaseModel):
 
     food: list[VoteResultItem]
     activity: list[VoteResultItem]
+
+    recommendation: VoteRecommendation
+    all_submitted: bool
+    
