@@ -1,4 +1,4 @@
-import TextInput from "../components/common/TextInput.jsx";
+import DepartureSearch from "../components/meeting/DepartureSearch.jsx";
 import Button from "../components/common/Button.jsx";
 import Icon from "../components/common/Icon.jsx";
 import { people, placeCandidates } from "../data/mockData.js";
@@ -49,21 +49,14 @@ export default function HalfwayPage() {
         </div>
         <aside className="panel departure-panel">
           <h3>어디서 출발하시나요?</h3>
-          <p>친구들의 출발 위치를 확인해요.</p>
+          <p>장소를 검색하고 아래 후보에서 출발지를 선택해 주세요.</p>
           {people.map((p) => (
-            <label className="departure-input" key={p.name}>
-              <span className="person-avatar" style={{ background: p.color }}>
-                {p.initials}
-              </span>
-              <span>{p.name}</span>
-              <TextInput
-                aria-label={`${p.name} 출발 위치`}
-                value={departures[p.name]}
-                onChange={(event) =>
-                  setDepartures((current) => ({ ...current, [p.name]: event.target.value }))
-                }
-              />
-            </label>
+            <DepartureSearch
+              key={p.name}
+              person={p}
+              value={departures[p.name]}
+              onSelect={(value) => setDepartures((current) => ({ ...current, [p.name]: value }))}
+            />
           ))}
           <Button
             className="button primary"
