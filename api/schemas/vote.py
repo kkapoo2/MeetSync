@@ -57,9 +57,10 @@ class VoteRecommendation(BaseModel):
 
 
 #모임 전체 투표 결과
+
 class VoteResultResponse(BaseModel):
     meeting_id: int
-    total_votes: int = Field(ge=0)
+    member_count: int = Field(ge=0)
     submitted_count: int = Field(ge=0)
 
     food: list[VoteResultItem]
@@ -67,4 +68,4 @@ class VoteResultResponse(BaseModel):
 
     recommendation: VoteRecommendation
     all_submitted: bool
-    
+

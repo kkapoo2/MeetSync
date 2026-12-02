@@ -82,7 +82,7 @@ async def update_votes(
     return sorted(option_ids)
 
 #모임 전체 투표 결과 집계
-async def get_vote_results(
+async def get_vote_result(
         db: AsyncSession,
         meeting_id: int,
 ) -> dict:
@@ -106,7 +106,7 @@ async def get_vote_results(
     #모임 내 선택지별 투표 수 집계
     result = await db.execute(
         select(
-            Vote.option.id,
+            Vote.option_id,
             func.count(Vote.id).label("vote_count"),
         )
         .join(
