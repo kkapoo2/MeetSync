@@ -264,7 +264,7 @@
     font-size: 18px;
   }
   .calendar-panel .heatmap-row {
-    grid-template-columns: 30px repeat(5, 1fr);
+    grid-template-columns: 30px repeat(var(--heatmap-days, 5), minmax(0, 1fr));
     gap: 5px;
   }
   .calendar-panel .heat-cell {

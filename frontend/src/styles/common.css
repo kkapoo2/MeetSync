@@ -68,7 +68,7 @@
 .heatmap-head,
 .heatmap-row {
   display: grid;
-  grid-template-columns: 33px repeat(5, 1fr);
+  grid-template-columns: 33px repeat(var(--heatmap-days, 5), minmax(0, 1fr));
   gap: 5px;
   align-items: center;
 }

@@ -106,7 +106,7 @@
 }
 .dashboard-cards {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(var(--meeting-feature-count, 3), minmax(0, 1fr));
   gap: 20px;
   margin-top: 25px;
 }
