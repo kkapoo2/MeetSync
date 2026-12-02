@@ -483,3 +483,229 @@ http://localhost:5173/join/MS7K2P8A
 - 전체 기능 통합 테스트
 
 현재 문서는 모임 생성, 참여, 인증 및 대시보드 API를 기준으로 작성되었다. 실제 구현 변경 시 Swagger 및 OpenAPI 명세와 함께 업데이트한다.
+
+## PickTogether API
+
+PickTogether는 모임 참여자들의 음식 및 활동 취향을 조사하고, 투표 결과를 집계하여 최다 득표 항목을 추천하는 기능이다.
+
+### API 목록
+
+| Method | Endpoint | Description | 인증 |
+|---|---|---|---|
+| GET | `/vote-options` | 투표 선택지 조회 | X |
+| GET | `/meetings/{meeting_id}/votes/me` | 내 투표 조회 | O |
+| PUT | `/meetings/{meeting_id}/votes` | 투표 등록 및 수정 | O |
+| GET | `/meetings/{meeting_id}/votes/result` | 전체 투표 결과 및 추천 | O |
+
+인증이 필요한 API는 다음 헤더를 포함해야 한다.
+
+```http
+Authorization: Bearer {access_token}
+```
+
+### 1. 투표 선택지 조회
+
+**GET `/vote-options`**
+
+활성화된 음식 및 활동 선택지를 카테고리별로 반환한다.
+
+- 인증: 불필요
+- 성공 상태 코드: 200 OK
+
+Response Body (일부 항목 예시)
+
+```json
+{
+  "food": [
+    {
+      "id": 1,
+      "category": "food",
+      "name": "이탈리안",
+      "image_url": null,
+      "is_active": true
+    }
+  ],
+  "activity": [
+    {
+      "id": 5,
+      "category": "activity",
+      "name": "감성 카페",
+      "image_url": null,
+      "is_active": true
+    }
+  ]
+}
+```
+
+기본 선택지는 음식 4개, 활동 4개이다.
+
+선택지 ID는 DB에서 자동 생성되므로 프론트엔드에서 하드코딩하지 않고 API 응답의 ID를 사용한다.
+
+### 2. 내 투표 조회
+
+**GET `/meetings/{meeting_id}/votes/me`**
+
+현재 인증된 참여자의 투표 정보를 반환한다.
+
+- 인증: 필요
+- 성공 상태 코드: 200 OK
+
+Response Body
+
+```json
+{
+  "meeting_id": 7,
+  "member_id": 1,
+  "option_ids": [2, 4, 7],
+  "submitted": true
+}
+```
+
+아직 투표하지 않은 경우 `option_ids`는 빈 배열, `submitted`는 false로 반환된다.
+
+### 3. 투표 등록 및 수정
+
+**PUT `/meetings/{meeting_id}/votes`**
+
+현재 인증된 참여자의 투표를 등록하거나 수정한다.
+
+- 인증: 필요
+- 성공 상태 코드: 200 OK
+
+Request Body
+
+```json
+{
+  "option_ids": [2, 4, 7]
+}
+```
+
+Response Body
+
+```json
+{
+  "meeting_id": 7,
+  "member_id": 1,
+  "option_ids": [2, 4, 7],
+  "submitted": true
+}
+```
+
+투표 정책:
+
+- 음식 및 활동 복수 선택 가능
+- 두 카테고리를 합쳐 최소 한 개 이상 선택
+- 동일한 선택지 중복 선택 불가
+- 존재하지 않거나 비활성화된 선택지 선택 불가
+- 기존 투표가 있다면 새로운 선택지 목록으로 전체 교체
+- 다른 참여자의 투표에는 영향을 주지 않음
+- 최종 확정된 모임은 투표 수정 불가
+
+### 4. 전체 투표 결과 조회
+
+**GET `/meetings/{meeting_id}/votes/result`**
+
+해당 모임의 전체 투표 결과 및 최다 득표 추천 항목을 반환한다.
+
+- 인증: 필요
+- 성공 상태 코드: 200 OK
+
+Response Body (일부 선택지 생략)
+
+```json
+{
+  "meeting_id": 7,
+  "member_count": 3,
+  "submitted_count": 3,
+  "food": [
+    {
+      "option_id": 2,
+      "name": "한식",
+      "image_url": null,
+      "vote_count": 3,
+      "vote_percent": 100.0
+    }
+  ],
+  "activity": [
+    {
+      "option_id": 5,
+      "name": "감성 카페",
+      "image_url": null,
+      "vote_count": 2,
+      "vote_percent": 66.67
+    }
+  ],
+  "recommendation": {
+    "food": [
+      {
+        "option_id": 2,
+        "name": "한식",
+        "image_url": null,
+        "vote_count": 3,
+        "vote_percent": 100.0
+      }
+    ],
+    "activity": [
+      {
+        "option_id": 5,
+        "name": "감성 카페",
+        "image_url": null,
+        "vote_count": 2,
+        "vote_percent": 66.67
+      }
+    ]
+  },
+  "all_submitted": true
+}
+```
+
+집계 정책:
+
+- 득표율 = 해당 항목 선택 인원 / 전체 모임 인원 × 100
+- 소수점 둘째 자리까지 반올림
+- 복수 선택이 가능하므로 득표율 합계가 100%를 초과할 수 있음
+- 득표수가 0인 활성 선택지도 반환
+- 득표수 내림차순 정렬
+- 동점이면 선택지 ID 오름차순 정렬
+- 음식과 활동 각각 최다 득표 항목 추천
+- 공동 1위인 경우 모든 공동 1위 항목 반환
+- 득표수가 모두 0이면 추천 목록은 빈 배열
+- 모든 참여자가 투표하기 전에도 중간 결과 조회 가능
+
+### 5. 오류 응답
+
+| Status Code | 발생 조건 |
+|---|---|
+| 400 | 유효하지 않은 선택지 또는 PickTogether 비활성화 |
+| 401 | 인증 토큰 누락 또는 유효하지 않은 토큰 |
+| 403 | 해당 모임의 참여자가 아님 |
+| 404 | 존재하지 않는 모임 |
+| 409 | 최종 확정 또는 비활성 상태인 모임의 투표 수정 |
+| 422 | 빈 배열, 중복 ID, 음수 ID 등 요청 데이터 검증 실패 |
+
+### 6. Dashboard 연동
+
+기존 `GET /meetings/{meeting_id}/dashboard` API의 `features.picktogether` 필드를 통해 투표 참여 현황을 확인할 수 있다.
+
+```json
+{
+  "enabled": true,
+  "status": "submitted",
+  "submitted_count": 3,
+  "total_count": 3,
+  "progress_percent": 100,
+  "my_submitted": true
+}
+```
+
+투표 완료 여부는 해당 참여자의 투표 기록 존재 여부를 기준으로 판단한다.
+
+### 7. 초기 데이터 등록
+
+새로운 DB 환경에서는 마이그레이션 적용 후 다음 명령어를 실행해야 한다.
+
+```bash
+docker compose exec api python -m api.seeds.vote_options
+```
+
+Seed 스크립트는 순차적으로 반복 실행해도 기존 선택지를 중복 등록하지 않는다.
