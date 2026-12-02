@@ -1,0 +1,285 @@
+.start-meeting-page {
+  min-height: calc(100dvh - 85px);
+  background: #f8f9fd;
+  color: #2b2c45;
+}
+.start-meeting-shell {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 44px 50px 66px;
+}
+.start-heading h1 {
+  font-size: 28px;
+  font-weight: 750;
+  letter-spacing: -1px;
+}
+.start-heading > p {
+  margin-top: 12px;
+  color: #8d8da3;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.start-meeting-grid {
+  display: grid;
+  grid-template-columns: 1.48fr 1fr;
+  gap: 26px;
+  align-items: start;
+  margin-top: 36px;
+}
+.start-meeting-page .panel {
+  padding: 26px;
+  border: 1px solid #e5e5f1;
+  border-radius: 19px;
+  box-shadow: none;
+}
+.start-step {
+  color: #7b65f0;
+  font-size: 11px;
+  font-weight: 650;
+}
+.start-meeting-page h2 {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  line-height: 1.5;
+}
+.start-create-card h2 {
+  margin-top: 12px;
+}
+.start-card-description {
+  font-size: 11px;
+  color: #9695aa;
+  line-height: 1.8;
+  margin-top: 4px;
+}
+.start-create-card form {
+  margin-top: 30px;
+}
+.start-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.start-field + .start-field {
+  margin-top: 25px;
+}
+.start-field label,
+.start-features legend {
+  font-size: 11px;
+  font-weight: 600;
+  color: #4d4b65;
+}
+.start-field input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  border-radius: 8px;
+  border: 1px solid #e6e4ef;
+  background: #fcfbfe;
+  padding: 0 13px;
+  font-size: 11px;
+  color: #4e4c66;
+}
+.start-field input::placeholder {
+  color: #77748b;
+  opacity: 1;
+}
+.start-field input:focus {
+  border-color: #8d76ea;
+  box-shadow: 0 0 0 3px #6851df0c;
+}
+.start-field > p {
+  font-size: 9px;
+  color: #a5a1b5;
+  line-height: 1.8;
+}
+.start-features {
+  border: 0;
+  padding: 0;
+  margin: 27px 0 0;
+  min-width: 0;
+}
+.start-features > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+  margin-top: 13px;
+}
+.start-features > div > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 9px;
+  padding: 13px 12px;
+  background: #f4f0ff;
+  color: #7e65e9;
+  font-size: 11px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.start-features svg {
+  flex-shrink: 0;
+}
+.start-meeting-page .start-submit {
+  width: 100%;
+  background: #6851df;
+  border-radius: 9px;
+  min-height: 43px;
+  padding: 11px 16px;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  box-shadow: none;
+}
+.start-meeting-page .start-submit:hover {
+  background: #5942cd;
+}
+.start-create-card .start-submit {
+  margin-top: 36px;
+}
+.start-form-note {
+  font-size: 9px;
+  color: #aaa5bb;
+  line-height: 1.8;
+  margin-top: 12px;
+}
+.start-sidebar {
+  display: grid;
+  gap: 20px;
+}
+.start-meeting-page .start-join-card {
+  border-color: transparent;
+  background: #f0ecfd;
+  padding: 27px 25px 31px;
+}
+.start-join-card h2 {
+  font-size: 19px;
+}
+.start-join-card .start-card-description {
+  font-size: 10px;
+  margin-top: 1px;
+}
+.start-join-card form {
+  margin-top: 9px;
+}
+.start-join-card .start-field {
+  gap: 5px;
+}
+.start-join-card .start-field + .start-field {
+  margin-top: 10px;
+}
+.start-join-card .start-submit {
+  margin-top: 16px;
+}
+.start-join-card .start-form-note {
+  margin-top: 18px;
+}
+.start-meeting-page .start-guide-card {
+  padding: 25px;
+}
+.start-meeting-page .start-guide-card h3 {
+  font-size: 13px;
+  font-weight: 700;
+}
+.start-guide-card ol {
+  list-style: none;
+  padding: 0;
+  margin: 22px 0 1px;
+  display: grid;
+  gap: 18px;
+}
+.start-guide-card li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 10px;
+  color: #89869d;
+  line-height: 1.7;
+}
+.start-guide-card li > span {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: #f2edff;
+  color: #8167e9;
+  font-size: 10px;
+  font-weight: 600;
+}
+.start-privacy-note {
+  font-size: 9px;
+  color: #aaa6b8;
+  line-height: 1.8;
+  margin-top: 43px;
+}
+.start-form-error {
+  font-size: 10px;
+  color: #b64765;
+  margin-top: 12px;
+  line-height: 1.7;
+}
+@media (max-width: 900px) {
+  .start-meeting-shell {
+    padding: 36px 30px 50px;
+  }
+  .start-meeting-grid {
+    gap: 20px;
+  }
+  .start-meeting-page .panel {
+    padding: 24px;
+  }
+  .start-features > div {
+    gap: 7px;
+  }
+  .start-features > div > span {
+    padding: 12px 8px;
+    font-size: 10px;
+  }
+}
+@media (max-width: 700px) {
+  .start-meeting-page {
+    min-height: calc(100dvh - 68px);
+  }
+  .start-meeting-shell {
+    padding: 31px 23px 40px;
+  }
+  .start-heading h1 {
+    font-size: 25px;
+  }
+  .start-heading > p {
+    font-size: 11px;
+    margin-top: 9px;
+  }
+  .start-meeting-grid {
+    grid-template-columns: 1fr;
+    margin-top: 25px;
+  }
+  .start-meeting-page .panel {
+    padding: 24px;
+    border-radius: 16px;
+  }
+  .start-meeting-page h2 {
+    font-size: 21px;
+  }
+  .start-field input {
+    font-size: 12px;
+    height: 46px;
+  }
+  .start-features > div > span {
+    font-size: 10px;
+    padding: 12px 7px;
+    justify-content: center;
+  }
+  .start-meeting-page .start-submit {
+    min-height: 45px;
+    font-size: 12px;
+  }
+  .start-join-card h2 {
+    font-size: 20px;
+  }
+  .start-privacy-note {
+    margin-top: 26px;
+  }
+}

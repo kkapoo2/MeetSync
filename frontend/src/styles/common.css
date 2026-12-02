@@ -1,0 +1,251 @@
+.button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 13px;
+  border-radius: 9px;
+  padding: 13px 21px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.primary {
+  background: #8459dd;
+  color: #fff;
+  box-shadow: 0 4px 9px #7651c817;
+}
+.primary:hover:not(:disabled) {
+  background: #7445d2;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px #7651c82b;
+}
+.secondary {
+  color: #6f4ac2;
+  background: #fff;
+  border-color: #e5dcef;
+}
+.secondary:hover {
+  background: #f7f3fe;
+}
+.nav-cta {
+  padding: 10px 15px;
+  font-size: 12px;
+  border-radius: 7px;
+}
+.mobile-menu {
+  display: none;
+}
+.avatars {
+  display: flex;
+  padding-left: 3px;
+}
+.avatars > span {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid white;
+  display: grid;
+  place-items: center;
+  margin-left: -5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #736581;
+}
+.avatars.small > span {
+  width: 26px;
+  height: 26px;
+  font-size: 8px;
+  border-width: 2px;
+  margin-left: -5px;
+}
+.avatars > span.avatar-more {
+  background: #f0ecf8;
+  color: #a18cb6;
+  font-size: 9px;
+}
+.heatmap-head,
+.heatmap-row {
+  display: grid;
+  grid-template-columns: 33px repeat(var(--heatmap-days, 5), minmax(0, 1fr));
+  gap: 5px;
+  align-items: center;
+}
+.heatmap-head {
+  margin-bottom: 8px;
+  text-align: center;
+  font-size: 8px;
+  color: #a59aac;
+}
+.active-day {
+  color: #8a60d2;
+  font-weight: 700;
+}
+.heatmap-row {
+  margin-bottom: 5px;
+}
+.time-label {
+  font-size: 7px;
+  color: #b2a8ba;
+}
+.heat-cell {
+  height: 23px;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  color: white;
+}
+.heat-1 {
+  background: #f1ecfb;
+}
+.heat-2 {
+  background: #e5d9f8;
+}
+.heat-3 {
+  background: #cdb5f2;
+}
+.heat-4 {
+  background: #b597e9;
+}
+.heat-5 {
+  background: #9670dc;
+}
+.heat-cell.chosen {
+  background: #9870df;
+}
+.section-heading {
+  text-align: center;
+}
+.section-kicker {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  color: #9c79cd;
+}
+.section-heading h2 {
+  font-size: 29px;
+  letter-spacing: -1.3px;
+  font-weight: 700;
+  margin-top: 13px;
+  color: #34303e;
+}
+.section-heading h2 > span {
+  font-weight: 500;
+}
+.section-heading > p {
+  font-size: 12px;
+  color: #9d95a6;
+  margin-top: 13px;
+  letter-spacing: -0.2px;
+}
+.feature-icon {
+  width: 45px;
+  height: 45px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.feature-icon.purple {
+  color: #9770d9;
+  background: #ede4fc;
+}
+.feature-icon.blue {
+  color: #7296d2;
+  background: #e7eefb;
+}
+.feature-icon.peach {
+  color: #d89a78;
+  background: #fbeadf;
+}
+.feature-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #a18ab9;
+  font-size: 9px;
+  font-weight: 500;
+  margin-top: 17px;
+}
+.blue .feature-link {
+  color: #92a9c7;
+}
+.peach .feature-link {
+  color: #c7a28b;
+}
+.small-tag {
+  font-size: 8px;
+  color: #aa8acb;
+  background: #f3edfa;
+  border-radius: 4px;
+  padding: 4px 7px;
+  display: inline-block;
+}
+.status {
+  display: inline-block;
+  color: #91a99e;
+  background: #eff6f2;
+  font-size: 8px;
+  padding: 4px 7px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.status.pending {
+  background: #f4edfd;
+  color: #a28abf;
+}
+.tool-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 25px;
+}
+.tool-heading h2 {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.7px;
+}
+.tool-heading p {
+  font-size: 11px;
+  color: #a093ab;
+  margin-top: 8px;
+}
+.tool-grid {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  gap: 25px;
+}
+.panel {
+  background: #fff;
+  border: 1px solid #e9e3ef;
+  border-radius: 12px;
+  padding: 25px;
+}
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.panel h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+.panel-heading > span {
+  font-size: 10px;
+  color: #aa9cb5;
+}
+.person-avatar {
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  font-size: 9px;
+  color: #8d789b;
+  flex-shrink: 0;
+}
