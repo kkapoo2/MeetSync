@@ -42,7 +42,7 @@ export default function Header() {
             초대 코드로 참여
           </button>
           <Button className="button primary nav-cta" onClick={() => openStart("create")}>
-            모임 만들기 <Icon name="arrow" size={15} />
+            모임 삭제하기
           </Button>
           <button
             className="mobile-menu"
