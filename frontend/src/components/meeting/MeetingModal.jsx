@@ -3,7 +3,7 @@ import Button from "../common/Button.jsx";
 import Icon from "../../components/common/Icon.jsx";
 import { useMeeting } from "../../state/MeetingContext.jsx";
 export default function MeetingModal({ inviteQrSrc = "" }) {
-  const { modal, setModal, group, setGroup, code, setCode, notify, openDemo, copy } = useMeeting();
+  const { modal, setModal, group, setGroup, code, setCode, notify, openDemo, copy, meetingSession, } = useMeeting();
   return (
     modal && (
       <div className="modal-backdrop" onClick={() => setModal(null)}>
@@ -97,7 +97,7 @@ export default function MeetingModal({ inviteQrSrc = "" }) {
             <>
               <div className="invite-code-box">
                 <span>우리 모임 초대 코드</span>
-                <strong>MEET24</strong>
+                <strong>{meetingSession?.inviteCode ?? "MEET24"}</strong>
                 <button onClick={copy} aria-label="초대 링크 복사">
                   <Icon name="copy" size={19} />
                 </button>

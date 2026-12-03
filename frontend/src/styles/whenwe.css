@@ -1,6 +1,6 @@
 .calendar-dates {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(var(--heatmap-days, 5), minmax(0, 1fr));
   margin: 30px 0 20px 45px;
   text-align: center;
   color: #a599b0;
@@ -18,7 +18,7 @@
   display: none;
 }
 .calendar-panel .heatmap-row {
-  grid-template-columns: 40px repeat(5, 1fr);
+  grid-template-columns: 40px repeat(var(--heatmap-days, 5), minmax(0, 1fr));
   gap: 8px;
   margin-bottom: 8px;
 }
@@ -30,8 +30,105 @@
   font-size: 10px;
 }
 .calendar-panel .heat-1,
-.calendar-panel .heat-2 {
+.calendar-panel .heat-2,
+.calendar-panel .heat-0 {
   color: #a28aba;
+}
+.calendar-panel .heat-cell.draft-selected {
+  color: #fff;
+  background: #9670dc;
+}
+.calendar-panel .heat-3,
+.calendar-panel .heat-4,
+.calendar-panel .heat-5 {
+  color: #fff;
+}
+.calendar-panel .heat-0 {
+  background: #f8f5fc;
+}
+.calendar-month-controls {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.calendar-month-controls button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #eee5f6;
+  border-radius: 7px;
+  color: #9d82be;
+  background: #fff;
+}
+.calendar-month-controls button:hover {
+  background: #f6efff;
+}
+.previous-month-icon {
+  transform: rotate(180deg);
+}
+.month-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 18px;
+}
+.calendar-weekday {
+  text-align: center;
+  font-size: 10px;
+  padding: 5px 0 8px;
+  color: #a99bb5;
+}
+.calendar-day {
+  min-height: 30px;
+  border-radius: 6px;
+  font-size: 11px;
+  color: #8b7b99;
+  background: #fff;
+}
+.calendar-day.in-selected-range {
+  color: #9168c9;
+  background: #f4eefc;
+}
+.calendar-day:hover:not(:disabled) {
+  background: #eee3fc;
+}
+.calendar-day.is-selected {
+  color: #fff;
+  background: #a17ade;
+}
+.calendar-day.is-selected:hover {
+  background: #9166d0;
+}
+.calendar-day:disabled {
+  color: #cec4d5;
+  opacity: 1;
+}
+.calendar-help {
+  margin-top: 12px;
+  font-size: 9px;
+  line-height: 1.8;
+  color: #b3a4bf;
+}
+.schedule-week-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-top: 1px solid #f0e8f7;
+  padding-top: 22px;
+  margin-top: 20px;
+}
+.schedule-week-heading > span {
+  font-size: 10px;
+  color: #aa9cb5;
+}
+.schedule-status {
+  margin-top: 15px;
+  color: #aa9bb8;
+  font-size: 9px;
+  line-height: 1.8;
 }
 .heat-legend {
   display: flex;

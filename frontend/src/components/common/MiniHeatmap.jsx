@@ -11,6 +11,7 @@ export default function MiniHeatmap({
   dates,
   showCounts = false,
   getSlotId,
+  totalCount = 5,
 }) {
   const [localSlots, setLocalSlots] = useState([8, 13]);
   const selected = selectedSlots ?? localSlots;
@@ -50,7 +51,7 @@ export default function MiniHeatmap({
               }
             >
               {interactive || showCounts ? (
-                `${v}/5`
+                `${v}/${totalCount}`
               ) : v === 5 ? (
                 <Icon name="check" size={13} />
               ) : (

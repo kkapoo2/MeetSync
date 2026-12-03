@@ -1,8 +1,19 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { people, features } from "../data/mockData.js";
+import { meetingRequest } from "../utils/meetingApi.js";
+import {
+  getDateRange,
+  getScheduleCounts,
+  getDraftSlots,
+  getScheduleSlotId,
+  submitDateRange,
+  SCHEDULE_TIMES,
+} from "../utils/schedule.js";
 const MeetingContext = createContext(null);
 // In-memory UI state only: no API calls, persistence, or cross-user synchronization.
 export function MeetingProvider({ children }) {
+  const [meetingSession, setMeetingSession] = useState(null);
+
   const [view, setView] = useState(() =>
     new URLSearchParams(window.location.search).has("invite") ? "start" : "landing",
   );
@@ -21,12 +32,46 @@ export function MeetingProvider({ children }) {
   );
   const enabledFeatures = features.filter((feature) => enabledFeatureIds.includes(feature.id));
   const [toast, setToast] = useState("");
-  const [submitted, setSubmitted] = useState(false);
   const [votes, setVotes] = useState([]);
   const [confirmed, setConfirmed] = useState(false);
   const [place, setPlace] = useState("성수역");
   const [mobileMenu, setMobileMenu] = useState(false);
-  const [selectedSlots, setSelectedSlots] = useState([8, 13]);
+  const [activeScheduleDate, setScheduleStart] = useState("2026-06-18");
+  const [scheduleResponses, setScheduleResponses] = useState({
+    "2026-06-18": { draft: [14, 16], saved: null },
+  });
+  const [editingSchedule, setEditingSchedule] = useState(true);
+  const scheduleDates = getDateRange(activeScheduleDate);
+  const selectedSlots = getDraftSlots(scheduleDates, scheduleResponses);
+  const submitted = scheduleDates.every((date) => scheduleResponses[date]?.saved != null);
+  const availabilityCounts = getScheduleCounts(scheduleDates, scheduleResponses);
+  function setActiveScheduleDate(date) {
+    setScheduleStart(date);
+    setEditingSchedule(!getDateRange(date).every((day) => scheduleResponses[day]?.saved != null));
+  }
+  function setSelectedSlots(update) {
+    setScheduleResponses((current) => {
+      const previous = getDraftSlots(scheduleDates, current);
+      const nextSlots = typeof update === "function" ? update(previous) : update;
+      const next = { ...current };
+      scheduleDates.forEach((date) => {
+        next[date] = {
+          draft: SCHEDULE_TIMES.filter((_, row) =>
+            nextSlots.includes(getScheduleSlotId(row, date)),
+          ),
+          saved: current[date]?.saved ?? null,
+        };
+      });
+      return next;
+    });
+  }
+  function submitSchedule() {
+    setScheduleResponses((current) => submitDateRange(scheduleDates, current));
+    setEditingSchedule(false);
+  }
+  function editSchedule() {
+    setEditingSchedule(true);
+  }
   const [departures, setDepartures] = useState(() =>
     Object.fromEntries(people.map((person) => [person.name, person.place])),
   );
@@ -53,8 +98,7 @@ export function MeetingProvider({ children }) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(
-        `${window.location.origin}${window.location.pathname}?invite=MEET24`,
-      );
+        `${window.location.origin}${window.location.pathname}?invite=${meetingSession?.inviteCode ?? "MEET24"}`,      );
       notify("초대 링크를 복사했어요. 친구에게 공유해 보세요!");
     } catch {
       notify("초대 코드 MEET24를 친구에게 공유해 주세요.");
@@ -81,7 +125,13 @@ export function MeetingProvider({ children }) {
         setEnabledFeatureIds,
         toast,
         submitted,
-        setSubmitted,
+        submitSchedule,
+        editSchedule,
+        editingSchedule,
+        availabilityCounts,
+        activeScheduleDate,
+        setActiveScheduleDate,
+        scheduleDates,
         votes,
         setVotes,
         confirmed,
@@ -97,6 +147,8 @@ export function MeetingProvider({ children }) {
         notify,
         openDemo,
         copy,
+        meetingSession,
+        setMeetingSession,
       }}
     >
       {children}
