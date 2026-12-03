@@ -24,7 +24,7 @@ export function MeetingProvider({ children }) {
   );
   const [group, setGroup] = useState("오랜만에 우리 만나요");
   const [code, setCode] = useState(() =>
-    (new URLSearchParams(window.location.search).get("invite") || "").slice(0, 6).toUpperCase(),
+    (new URLSearchParams(window.location.search).get("invite") || "").slice(0, 8).toUpperCase(),
   );
   const [tab, setTab] = useState(0);
   const [enabledFeatureIds, setEnabledFeatureIds] = useState(() =>
