@@ -7,6 +7,7 @@ from fastapi import (
 )
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from api.db import get_db
 from api.cruds import meeting as meeting_crud
 from api.schemas.meeting import (
     MeetingCreate,
