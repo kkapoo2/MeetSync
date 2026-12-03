@@ -89,3 +89,49 @@
   color: #fff;
   border-color: #a985d4;
 }
+
+.delete-meeting-dialog.modal {
+  margin: auto;
+  width: min(420px, calc(100% - 32px));
+  padding: clamp(22px, 6vw, 32px);
+}
+
+.delete-meeting-dialog::backdrop {
+  background: #29203666;
+  backdrop-filter: blur(5px);
+}
+
+.delete-meeting-dialog .delete-meeting-icon {
+  color: #a52b47;
+  background: #fce9ef;
+}
+
+.delete-meeting-dialog > p {
+  font-size: 14px;
+  color: #64586e;
+  overflow-wrap: anywhere;
+}
+
+.delete-meeting-dialog > .delete-meeting-error {
+  color: #a52b47;
+}
+
+.delete-meeting-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.delete-meeting-dialog .button {
+  margin-top: 0;
+}
+
+.button.delete-meeting-confirm {
+  color: #fff;
+  background: #ac2948;
+}
+
+.button.delete-meeting-confirm:hover:not(:disabled) {
+  background: #90203a;
+}
