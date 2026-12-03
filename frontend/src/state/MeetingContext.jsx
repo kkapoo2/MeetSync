@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { people, features } from "../data/mockData.js";
+import { meetingRequest } from "../utils/meetingApi.js";
 import {
   getDateRange,
   getScheduleCounts,
@@ -11,6 +12,8 @@ import {
 const MeetingContext = createContext(null);
 // In-memory UI state only: no API calls, persistence, or cross-user synchronization.
 export function MeetingProvider({ children }) {
+  const [meetingSession, setMeetingSession] = useState(null);
+
   const [view, setView] = useState(() =>
     new URLSearchParams(window.location.search).has("invite") ? "start" : "landing",
   );
@@ -95,8 +98,7 @@ export function MeetingProvider({ children }) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(
-        `${window.location.origin}${window.location.pathname}?invite=MEET24`,
-      );
+        `${window.location.origin}${window.location.pathname}?invite=${meetingSession?.inviteCode ?? "MEET24"}`,      );
       notify("초대 링크를 복사했어요. 친구에게 공유해 보세요!");
     } catch {
       notify("초대 코드 MEET24를 친구에게 공유해 주세요.");
@@ -145,6 +147,8 @@ export function MeetingProvider({ children }) {
         notify,
         openDemo,
         copy,
+        meetingSession,
+        setMeetingSession,
       }}
     >
       {children}
