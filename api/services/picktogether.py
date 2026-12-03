@@ -23,13 +23,20 @@ async def validate_picktogether(
     meeting = await meeting_crud.get_meeting(
         db, meeting_id
     )
+
     if meeting is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="존재하지 않는 모임입니다.",
         )
 
-    if not require_active and meeting.status != "active":
+    if not meeting.use_picktogether:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="PickTogether가 활성화되지 않은 모임입니다.",
+        )
+
+    if require_active and meeting.status != "active":
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="종료되거나 확정된 모임은 수정할 수 없습니다.",
