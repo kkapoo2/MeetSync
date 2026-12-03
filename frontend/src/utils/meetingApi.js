@@ -2,9 +2,9 @@ const baseUrl = (
   import.meta.env.VITE_API_BASE_URL || "http://localhost:8000"
 ).replace(/\/$/, "");
 
-export async function meetingRequest(path, { body, token, signal } = {}) {
+export async function meetingRequest(path,{ body, token, signal, method = body === undefined ? "GET" : "POST" } = {},) {
   const response = await fetch(`${baseUrl}${path}`, {
-    method: body === undefined ? "GET" : "POST",
+    method,
     headers: {
       ...(body === undefined ? {} : { "Content-Type": "application/json" }),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),

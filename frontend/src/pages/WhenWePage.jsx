@@ -165,6 +165,11 @@ function DemoWhenWePage() {
     </>
   );
 }
+const avatarColors = ["#e9ddfa", "#fbe4cf", "#dcece6", "#f6dee8", "#dfe6fc"];
+
+function avatarColor(memberId) {
+  return avatarColors[Number(memberId) % avatarColors.length];
+}
 
 function toSlotId(slot) {
   return `${slot.slice(0, 10)}@${Number(slot.slice(11, 13))}`;
@@ -315,6 +320,9 @@ function ConnectedWhenWePage({ session }) {
 
         <aside>
           <div className="recommendation">
+            <span className="section-kicker">
+              <Icon name="spark" size={15} /> BEST TIME FOR EVERYONE
+            </span>
             <h3>가장 많은 친구들이 가능한 시간</h3>
             {recommendation ? (
               <strong>
@@ -335,7 +343,7 @@ function ConnectedWhenWePage({ session }) {
                 aria-label="추천 시간 참석 가능 인원"
               >
                 {availableMembers.slice(0, 4).map((member) => (
-                  <span key={member.id} title={member.nickname}>
+                  <span key={member.id} title={member.nickname} style={{ backgroundColor: avatarColor(member.id) }}>
                     {member.nickname.slice(0, 1)}
                   </span>
                 ))}
@@ -352,7 +360,9 @@ function ConnectedWhenWePage({ session }) {
             <h3>친구들의 일정 제출 현황</h3>
             {participants.map((member) => (
               <div key={member.id}>
-                <span className="person-avatar">{member.nickname.slice(0, 1)}</span>
+                <span className="person-avatar" style={{ backgroundColor: avatarColor(member.id) }}>
+                  {member.nickname.slice(0, 1)}
+                </span>
                 <span>{member.nickname}</span>
                 <span className={`status ${member.submitted ? "" : "pending"}`}>
                   {member.submitted ? "제출 완료" : "입력 대기"}
