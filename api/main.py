@@ -6,7 +6,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.db import async_engine, get_db
-from api.routers import meeting, member, dashboard, vote, availability
+from api.routers import meeting, member, dashboard, vote, availability, location
 
 from fastapi.middleware.cors import CORSMiddleware
 from api.config import settings
@@ -38,7 +38,7 @@ app.include_router(meeting.router)
 app.include_router(dashboard.router)
 app.include_router(vote.router)
 app.include_router(availability.router)
-
+app.include_router(location.router)
 
 @app.get("/")
 async def root():

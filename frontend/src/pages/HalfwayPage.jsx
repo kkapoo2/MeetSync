@@ -3,8 +3,24 @@ import Button from "../components/common/Button.jsx";
 import Icon from "../components/common/Icon.jsx";
 import { people, placeCandidates } from "../data/mockData.js";
 import { useMeeting } from "../state/MeetingContext.jsx";
+import { useCallback, useState } from "react";
+import { meetingRequest } from "../utils/meetingApi.js";
+import NaverMeetingMap from "../components/meeting/NaverMeetingMap.jsx";
+
 export default function HalfwayPage() {
-  const { place, setPlace, notify, departures, setDepartures } = useMeeting();
+  const { place, setPlace, notify, departures, setDepartures,meetingSession } = useMeeting();
+  const [departure, setDeparture] = useState(null);
+  const meetingId = meetingSession?.id;
+  const token = meetingSession?.token;
+
+  const searchPlaces = useCallback(
+    (query, signal) =>
+      meetingRequest(
+        `/meetings/${meetingId}/locations/search?q=${encodeURIComponent(query)}`,
+        { token, signal },
+      ),
+    [meetingId, token],
+  );
   return (
     <>
       <div className="tool-heading">
@@ -17,47 +33,36 @@ export default function HalfwayPage() {
         </div>
       </div>
       <div className="location-layout">
-        <div className="large-map">
-          <div className="river" />
-          <div className="city-road city-road-one" />
-          <div className="city-road city-road-two" />
-          <div className="city-road city-road-three" />
-          <span className="district district-one">종로구</span>
-          <span className="district district-two">성동구</span>
-          <span className="district district-three">강남구</span>
-          <span className="river-label">한강</span>
-          {people.map((p, i) => (
-            <span
-              key={p.name}
-              className={`location-marker marker-${i}`}
-              style={{ background: p.color }}
-            >
-              {p.initials}
-              <small>{departures[p.name]}</small>
-            </span>
-          ))}
-          <div className="recommended-marker">
-            <span>
-              <Icon name="pin" size={28} />
-            </span>
-            <b>{place}</b>
-            <small>추천 만남 장소</small>
-          </div>
-          <div className="map-disclaimer">
-            <Icon name="pin" size={13} /> 이동 부담 비교를 위한 예시 지도
-          </div>
-        </div>
+                <NaverMeetingMap
+          locations={
+            departure && departure.meetingId === meetingId
+              ? [departure.place]
+              : []
+          }
+        />
         <aside className="panel departure-panel">
           <h3>어디서 출발하시나요?</h3>
           <p>장소를 검색하고 아래 후보에서 출발지를 선택해 주세요.</p>
-          {people.map((p) => (
+                    {meetingSession ? (
             <DepartureSearch
-              key={p.name}
-              person={p}
-              value={departures[p.name]}
-              onSelect={(value) => setDepartures((current) => ({ ...current, [p.name]: value }))}
-            />
-          ))}
+              key={meetingId}
+              person={{ name: "나", initials: "나", color: "#dfe6fc" }}
+              value={departure && departure.meetingId === meetingId ? departure.place.name : ""}
+              searchPlaces={searchPlaces}
+              onSelect={(place) => setDeparture({ meetingId, place })}
+              />
+            ) : (
+              people.map((person) => (
+                <DepartureSearch
+                  key={person.name}
+                  person={person}
+                  value={departures[person.name]}
+                  onSelect={(value) =>
+                    setDepartures((current) => ({ ...current, [person.name]: value }))
+                  }
+                />
+              ))
+            )}
           <Button
             className="button primary"
             onClick={() =>

@@ -1,16 +1,50 @@
-import { useId, useState } from "react";
+import { useId, useState, useEffect } from "react";
 import TextInput from "../common/TextInput.jsx";
 import Icon from "../common/Icon.jsx";
 import { searchDeparturePlaces } from "../../data/departurePlaces.js";
 
-export default function DepartureSearch({ person, value, onSelect }) {
+export default function DepartureSearch({ person, value, onSelect, searchPlaces }) {
   const id = useId();
   const listId = `${id}-results`;
   const [query, setQuery] = useState(value);
   const [searchTerm, setSearchTerm] = useState("");
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
-  const results = searchDeparturePlaces(searchTerm);
+  const [remote, setRemote] = useState(null);
+  const term = searchTerm.trim();
+  const matching = remote?.term === term;
+  const results = searchPlaces
+    ? matching ? remote.items : []
+    : searchDeparturePlaces(searchTerm);
+  const searchError = searchPlaces && matching ? remote.error : "";
+  const searching = Boolean(searchPlaces && open && term && !matching);
+
+  useEffect(() => {
+    if (!searchPlaces || !open || !term) return;
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const places = await searchPlaces(term, controller.signal);
+        if (!controller.signal.aborted) {
+          setRemote({
+            term,
+            items: places.map((place) => ({ ...place, name: place.place_name })),
+            error: "",
+          });
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setRemote({ term, items: [], error: error.message });
+        }
+      }
+    }, 300);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [searchPlaces, open, term]);
 
   function close() {
     setOpen(false);
@@ -18,7 +52,7 @@ export default function DepartureSearch({ person, value, onSelect }) {
     setActiveIndex(-1);
   }
   function choose(result) {
-    onSelect(result.name);
+    onSelect(searchPlaces ? result : result.name);
     setQuery(result.name);
     setOpen(false);
     setActiveIndex(-1);
@@ -83,7 +117,7 @@ export default function DepartureSearch({ person, value, onSelect }) {
         {open && (
           <div className="departure-suggestions">
             <p className="departure-results-label">
-              장소 검색 결과 <span>예시 데이터</span>
+              장소 검색 결과 <span>{searchPlaces ? "" : "예시 데이터"}</span>
             </p>
             <ul id={listId} role="listbox" aria-label={`${person.name} 출발지 검색 후보`}>
               {results.map((result, index) => (
@@ -108,7 +142,17 @@ export default function DepartureSearch({ person, value, onSelect }) {
                 </li>
               ))}
             </ul>
-            {!results.length && (
+            {searching && (
+                <p className="departure-no-results" role="status">
+                  장소를 검색하는 중이에요.
+                </p>
+              )}
+              {searchError && (
+                <p className="departure-no-results" role="alert">
+                  {searchError}
+                </p>
+              )}
+            {!results.length && !searching && !searchError && (!searchPlaces || term) && (
               <p className="departure-no-results" role="status">
                 검색 결과가 없어요.
                 <br />

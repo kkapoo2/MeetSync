@@ -219,7 +219,7 @@
   overflow-y: auto;
 }
 .departure-results-label {
-  padding: 5px 10px 8px;
+  padding: 8px 12px;
   font-size: 9px;
   color: #9682a6;
 }
@@ -240,7 +240,7 @@
   align-items: flex-start;
   gap: 7px;
   text-align: left;
-  padding: 9px 10px;
+  padding: 9px 12px;
   color: #a087b5;
 }
 .departure-suggestions [role="option"][aria-selected="true"],
@@ -272,7 +272,7 @@
   font-size: 9px;
   color: #aa97b7;
   line-height: 1.8;
-  padding: 9px 11px;
+  padding: 9px 12px;
 }
 .departure-panel > .button {
   width: 100%;
