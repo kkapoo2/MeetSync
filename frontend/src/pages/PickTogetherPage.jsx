@@ -4,16 +4,30 @@ import Button from "../components/common/Button.jsx";
 import Icon from "../components/common/Icon.jsx";
 import { useMeeting } from "../state/MeetingContext.jsx";
 import { meetingRequest } from "../utils/meetingApi.js";
+import { FoodCategoryIcon } from "../components/meeting/FoodCategoryIcon.jsx";
+import { ActivityCategoryIcon } from "../components/meeting/ActivityCategoryIcon.jsx";
 
 const categories = [
   { id: "food", title: "오늘은 무엇을 먹을까요?", names: ["이탈리안", "한식", "일식", "중식"] },
   { id: "activity", title: "밥 먹고, 무엇을 할까요?", names: ["감성 카페", "전시 관람", "산책", "보드게임"] },
 ];
 
-const activityIcons = { "감성 카페": "clock", "전시 관람": "spark", "산책": "pin", "보드게임": "users" };
+const activityCategories = new Map([
+  ["감성 카페", "cafe"],
+  ["전시 관람", "exhibition"],
+  ["산책", "walk"],
+  ["보드게임", "boardgame"],
+]);
 const demoOptions = categories.flatMap(({ id, names }) =>
   names.map((name, index) => ({ id: name, name, category: id, count: 3 - index })),
 );
+
+const foodCategories = new Map([
+  ["이탈리안", "italian"],
+  ["한식", "korean"],
+  ["일식", "japanese"],
+  ["중식", "chinese"],
+]);
 
 export default function PickTogetherPage() {
   const { meetingSession, ...meeting } = useMeeting();
@@ -127,6 +141,8 @@ function VotePage({ session, meeting }) {
           <div className="taste-options">
             {options.filter((option) => option.category === category).map((option) => {
               const checked = selected.includes(option.id);
+              const foodCategory = category === "food" ? foodCategories.get(option.name) : undefined;
+              const activityCategory = category === "activity" ? activityCategories.get(option.name) : undefined;
               const count = option.count + (!session && checked ? 1 : 0);
               const percent = session ? option.percent : (count / 5) * 100;
               return (
@@ -144,8 +160,22 @@ function VotePage({ session, meeting }) {
                     )
                   }
                 >
-                  <span className="taste-option-icon">
-                    <Icon name={activityIcons[option.name] ?? "heart"} size={25} />
+                  <span
+                    className="taste-option-icon"
+                    aria-hidden="true"
+                    style={foodCategory || activityCategory ? { background: "transparent" } : undefined}
+                  >
+                    {foodCategory ? (
+                      <FoodCategoryIcon category={foodCategory} selected={checked} size={43} />
+                    ) : activityCategory ? (
+                      <ActivityCategoryIcon
+                        category={activityCategory}
+                        selected={checked}
+                        size={43}
+                      />
+                    ) : (
+                      <Icon name="heart" size={25} />
+                    )}
                   </span>
                   <h4>{option.name}</h4>
                   <div className="vote-bar"><i style={{ width: `${percent}%` }} /></div>
