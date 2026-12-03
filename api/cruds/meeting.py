@@ -88,3 +88,11 @@ async def create_meeting(
     raise RuntimeError(
         "초대 코드 생성에 실패했습니다."
     )
+
+#모임 삭제
+async def delete_meeting(
+        db: AsyncSession,
+        meeting: Meeting,
+) -> None:
+    await db.delete(meeting)
+    await db.commit()
