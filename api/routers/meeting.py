@@ -3,6 +3,7 @@ from fastapi import (
     Depends,
     HTTPException,
     status,
+    Response,
 )
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -14,7 +15,7 @@ from api.schemas.meeting import (
     MeetingCreateResponse,
 )
 from api.models.member import Member
-from api.dependencies.auth import get_meeting_member
+from api.dependencies.auth import get_meeting_member, require_host
 
 router = APIRouter(
     prefix="/meetings",
@@ -76,3 +77,31 @@ async def get_meeting(
         )
 
     return meeting
+
+#모임  삭제(방장 전용)
+@router.delete(
+    "/{meeting_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
+)
+
+async def delete_meeting(
+    meeting_id: int,
+    current_member: Member = Depends(require_host),
+    db: AsyncSession = Depends(get_db),
+):
+    meeting = await meeting_crud.get_meeting(
+        db, meeting_id
+    )
+
+    if meeting is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="존재하지 않는 모임입니다.",
+        )
+
+    await meeting_crud.delete_meeting(db, meeting)
+
+    return Response(
+        status_code=status.HTTP_204_NO_CONTENT
+    )

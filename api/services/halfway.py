@@ -1,6 +1,23 @@
 import asyncio
 
-from api.services.map_api import get_transit_time
+from fastapi import HTTPException, status
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from api.cruds.meeting import get_meeting
+from api.cruds.halfway import get_submitted_locations
+
+from api.models.meeting import Meeting
+
+from api.schemas.halfway import (
+    HalfwayRecommendationResponse,
+)
+
+from api.services.map_api import (
+    get_transit_time,
+    search_candidate_stations,
+)
+
+from api.services.llm_api import attach_ai_reasons
 
 
 MAX_CONCURRENT_REQUESTS = 5
@@ -206,3 +223,99 @@ async def evaluate_candidates(
     ]
 
     return rank_candidates(valid_candidates)
+
+
+#Halfway 기능 사용 가능 여부 검증
+async def validate_halfway(
+    db: AsyncSession,
+    meeting_id: int,
+) -> Meeting:
+
+    meeting = await get_meeting(db, meeting_id)
+
+    if meeting is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="존재하지 않는 모임입니다.",
+        )
+
+    if not meeting.use_halfway:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Halfway 기능이 비활성화된 모임입니다.",
+        )
+
+    if meeting.status != "active":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="현재 추천을 요청할 수 없는 모임입니다.",
+        )
+
+    return meeting
+
+
+#Halfway 추천 서비스
+async def recommend_halfway(
+    db: AsyncSession,
+    meeting_id: int,
+) -> HalfwayRecommendationResponse:
+
+    #1. 모임 검증
+    await validate_halfway(db, meeting_id)
+
+    #2. 참여자 및 출발지 조회
+    location_data = await get_submitted_locations(
+        db,
+        meeting_id,
+    )
+
+    member_count = location_data["member_count"]
+    submitted_count = location_data["submitted_count"]
+    locations = location_data["locations"]
+
+    #3. 최소 참여자 수 검증
+    if member_count < 2:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="추천을 위해 최소 2명의 참여자가 필요합니다.",
+        )
+
+    #4. 모든 참여자의 출발지 등록 여부 확인
+    if submitted_count != member_count:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="모든 참여자가 출발지를 등록해야 합니다.",
+        )
+
+    #외부 API 호출 전에 읽기 트랜잭션 종료
+    await db.rollback()
+
+    #5. 출발지 중심점 계산
+    latitude, longitude = calculate_center(
+        locations
+    )
+
+    #6. 후보 지하철역 검색
+    candidates = await search_candidate_stations(
+        latitude,
+        longitude,
+    )
+
+    #7. 이동 시간 계산 및 TOP 3 선정
+    recommendations = await evaluate_candidates(
+        candidates,
+        locations,
+    )
+
+    #8. Gemini 추천 이유 생성
+    recommendations = await attach_ai_reasons(
+        recommendations
+    )
+
+    #9. 최종 응답 반환
+    return HalfwayRecommendationResponse(
+        meeting_id=meeting_id,
+        member_count=member_count,
+        submitted_count=submitted_count,
+        recommendations=recommendations,
+    )
