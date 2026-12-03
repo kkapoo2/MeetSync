@@ -7,7 +7,6 @@ from fastapi import (
 )
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.db import get_db
 from api.cruds import meeting as meeting_crud
 from api.schemas.meeting import (
     MeetingCreate,
@@ -17,10 +16,7 @@ from api.schemas.meeting import (
 from api.models.member import Member
 from api.dependencies.auth import get_meeting_member, require_host
 
-router = APIRouter(
-    prefix="/meetings",
-    tags=["Meetings"],
-)
+router = APIRouter(prefix="/meetings", tags=["Meetings"])
 
 
 @router.post(
@@ -33,10 +29,7 @@ async def create_meeting(
     db: AsyncSession = Depends(get_db),
 ):
     try:
-        meeting, host, access_token = (
-            await meeting_crud.create_meeting(db, data)
-        )
-
+        meeting, host, access_token = await meeting_crud.create_meeting(db, data)
     except RuntimeError as exc:
         raise HTTPException(
             status_code=503,
@@ -44,9 +37,7 @@ async def create_meeting(
         ) from exc
 
     return MeetingCreateResponse(
-        **MeetingResponse.model_validate(
-            meeting
-        ).model_dump(),
+        **MeetingResponse.model_validate(meeting).model_dump(),
         member_id=host.id,
         nickname=host.nickname,
         is_host=host.is_host,
@@ -54,27 +45,16 @@ async def create_meeting(
     )
 
 
-@router.get(
-    "/{meeting_id}",
-    response_model=MeetingResponse,
-)
+@router.get("/{meeting_id}", response_model=MeetingResponse)
 async def get_meeting(
     meeting_id: int,
-    current_member: Member = Depends(
-        get_meeting_member
-    ),
+    current_member: Member = Depends(get_meeting_member),
     db: AsyncSession = Depends(get_db),
 ):
-    meeting = await meeting_crud.get_meeting(
-        db,
-        meeting_id,
-    )
+    meeting = await meeting_crud.get_meeting(db, meeting_id)
 
     if meeting is None:
-        raise HTTPException(
-            status_code=404,
-            detail="모임을 찾을 수 없습니다.",
-        )
+        raise HTTPException(status_code=404, detail="모임을 찾을 수 없습니다.")
 
     return meeting
 

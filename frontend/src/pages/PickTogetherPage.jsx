@@ -109,11 +109,13 @@ function VotePage({ session, meeting }) {
         </div>
       </div>
       {loading && <p role="status">투표 항목을 불러오는 중이에요.</p>}
-      {Object.entries(loadErrors).map(([label, message]) => (
-        <p key={label} role={label === "득표 집계" ? "status" : "alert"}>
-          {label} 조회 실패 · {message}
-        </p>
-      ))}
+      {Object.entries(loadErrors)
+        .filter(([label]) => label !== "득표 집계")
+        .map(([label, message]) => (
+          <p key={label} role="alert">
+            {label} 조회 실패 · {message}
+          </p>
+        ))}
       {session && choices && !options.length && <p role="status">등록된 투표 선택지가 없어요.</p>}
       {error && <p role="alert">{error}</p>}
       {categories.map(({ id: category, title }) => (

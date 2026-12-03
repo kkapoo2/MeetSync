@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
+const NEIGHBORHOOD_ZOOM = 15;
+const styleId = import.meta.env.VITE_NAVER_MAP_STYLE_ID?.trim();
+
 let sdkPromise;
 
 function loadMapSdk() {
@@ -9,32 +12,38 @@ function loadMapSdk() {
     return Promise.reject(new Error("네이버 지도 Client ID를 설정해 주세요."));
   }
 
-  if (window.naver?.maps?.Map) {
-    return Promise.resolve(window.naver.maps);
-  }
-
   sdkPromise ??= new Promise((resolve, reject) => {
+    const callbackName = "initMeetSyncNaverMaps";
     const script = document.createElement("script");
-    script.src = `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${encodeURIComponent(clientId)}`;
+    const params = new URLSearchParams({
+      ncpKeyId: clientId,
+      callback: callbackName,
+    });
+
+    if (styleId) {
+      params.set("submodules", "gl");
+    }
+
+    script.src = `https://oapi.map.naver.com/openapi/v3/maps.js?${params}`;
     script.async = true;
 
     function fail() {
+      delete window[callbackName];
       script.remove();
       sdkPromise = undefined;
-      reject(
-        new Error(
-          "네이버 지도를 불러오지 못했어요. Client ID와 웹 서비스 URL을 확인해 주세요.",
-        ),
-      );
+      reject(new Error("네이버 지도를 불러오지 못했어요."));
     }
 
-    script.onload = () => {
+    window[callbackName] = () => {
       const maps = window.naver?.maps;
-      if (maps?.Map) {
-        resolve(maps);
-      } else {
+
+      if (!maps?.Map) {
         fail();
+        return;
       }
+
+      delete window[callbackName];
+      resolve(maps);
     };
 
     script.onerror = fail;
@@ -71,6 +80,10 @@ export default function NaverMeetingMap({ locations, destination }) {
   const [instance, setInstance] = useState(null);
   const [error, setError] = useState("");
 
+  const focus = destination ?? locations[0];
+  const latitude = focus?.latitude;
+  const longitude = focus?.longitude;
+
   useEffect(() => {
     let cancelled = false;
     let map;
@@ -81,13 +94,14 @@ export default function NaverMeetingMap({ locations, destination }) {
 
         map = new maps.Map(mapElement.current, {
           center: new maps.LatLng(37.5665, 126.978),
-         zoom: 15,
-        minZoom: 15,
-        maxZoom: 15,
-        zoomControl: false,
-        scrollWheel: false,
-        pinchZoom: false,
-        draggable: true,
+          zoom: NEIGHBORHOOD_ZOOM,
+          minZoom: NEIGHBORHOOD_ZOOM,
+          maxZoom: NEIGHBORHOOD_ZOOM,
+          zoomControl: false,
+          scrollWheel: false,
+          pinchZoom: false,
+          draggable: true,
+          ...(styleId ? { gl: true, customStyleId: styleId } : {}),
         });
 
         setInstance({ maps, map });
@@ -107,31 +121,28 @@ export default function NaverMeetingMap({ locations, destination }) {
 
     const { maps, map } = instance;
     const points = destination ? [...locations, destination] : locations;
-    const positions = points.map(
-      (point) => new maps.LatLng(point.latitude, point.longitude),
+
+    const markers = points.map(
+      (point) =>
+        new maps.Marker({
+          map,
+          position: new maps.LatLng(point.latitude, point.longitude),
+          title: point.place_name,
+          icon: markerIcon(maps, point, point === destination),
+        }),
     );
-
-    const markers = positions.map((position, index) => {
-      const point = points[index];
-
-      return new maps.Marker({
-        map,
-        position,
-        title: point.place_name,
-        icon: markerIcon(maps, point, point === destination),
-      });
-    });
-
-    if (positions.length === 1) {
-        if (positions.length > 0) {
-        map.setCenter(destination ? positions.at(-1) : positions[0]);
-    }
-    }
 
     return () => {
       markers.forEach((marker) => marker.setMap(null));
     };
   }, [instance, locations, destination]);
+
+  useEffect(() => {
+    if (!instance || latitude == null || longitude == null) return;
+
+    const { maps, map } = instance;
+    map.setCenter(new maps.LatLng(latitude, longitude));
+  }, [instance, latitude, longitude]);
 
   return (
     <div className="large-map halfway-live-map">
