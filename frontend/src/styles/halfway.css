@@ -219,7 +219,7 @@
   overflow-y: auto;
 }
 .departure-results-label {
-  padding: 5px 10px 8px;
+  padding: 8px 12px;
   font-size: 9px;
   color: #9682a6;
 }
@@ -240,7 +240,7 @@
   align-items: flex-start;
   gap: 7px;
   text-align: left;
-  padding: 9px 10px;
+  padding: 9px 12px;
   color: #a087b5;
 }
 .departure-suggestions [role="option"][aria-selected="true"],
@@ -272,7 +272,7 @@
   font-size: 9px;
   color: #aa97b7;
   line-height: 1.8;
-  padding: 9px 11px;
+  padding: 9px 12px;
 }
 .departure-panel > .button {
   width: 100%;
@@ -351,4 +351,69 @@
 .insight b {
   font-weight: 600;
   margin-right: 8px;
+}
+
+.large-map.halfway-live-map {
+  background: #f4f0fa;
+  border-color: #e6deef;
+  border-radius: 16px;
+}
+
+.halfway-map-caption {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 1;
+  max-width: min(320px, calc(100% - 72px));
+  padding: 8px 12px;
+  border: 1px solid #eee6f6;
+  border-radius: 10px;
+  background: #fff;
+  color: #664c82;
+  box-shadow: 0 3px 12px #49335d1a;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.halfway-pin {
+  position: relative;
+  width: 36px;
+  height: 36px;
+}
+
+.halfway-pin__badge {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #e6dcff;
+  color: #563a89;
+  box-shadow: 0 3px 10px #49335d38;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.halfway-pin--destination .halfway-pin__badge {
+  background: #7655bf;
+  color: #fff;
+}
+
+.halfway-pin__label {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  max-width: 150px;
+  padding: 4px 8px;
+  overflow: hidden;
+  transform: translateX(-50%);
+  border-radius: 7px;
+  background: #fff;
+  color: #503968;
+  box-shadow: 0 2px 8px #49335d26;
+  font-size: 11px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
