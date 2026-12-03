@@ -3,7 +3,13 @@ import TextInput from "../common/TextInput.jsx";
 import Icon from "../common/Icon.jsx";
 import { searchDeparturePlaces } from "../../data/departurePlaces.js";
 
-export default function DepartureSearch({ person, value, onSelect, searchPlaces }) {
+export default function DepartureSearch({
+  person,
+  value,
+  onSelect,
+  searchPlaces,
+  disabled = false,
+}) {
   const id = useId();
   const listId = `${id}-results`;
   const [query, setQuery] = useState(value);
@@ -18,6 +24,10 @@ export default function DepartureSearch({ person, value, onSelect, searchPlaces 
     : searchDeparturePlaces(searchTerm);
   const searchError = searchPlaces && matching ? remote.error : "";
   const searching = Boolean(searchPlaces && open && term && !matching);
+
+  useEffect(() => {
+    setQuery(value ?? "");
+  }, [value]);
 
   useEffect(() => {
     if (!searchPlaces || !open || !term) return;
@@ -51,13 +61,21 @@ export default function DepartureSearch({ person, value, onSelect, searchPlaces 
     setQuery(value);
     setActiveIndex(-1);
   }
-  function choose(result) {
-    onSelect(searchPlaces ? result : result.name);
-    setQuery(result.name);
+  async function choose(result) {
+    if (disabled) return;
+
     setOpen(false);
     setActiveIndex(-1);
+
+    if (searchPlaces) {
+      await onSelect(result);
+    } else {
+      onSelect(result.name);
+      setQuery(result.name);
+    }
   }
   function onKeyDown(event) {
+    if (disabled) return;
     if (event.nativeEvent.isComposing) return;
     if (event.key === "Escape") {
       event.preventDefault();
@@ -113,6 +131,7 @@ export default function DepartureSearch({ person, value, onSelect, searchPlaces 
             setOpen(true);
           }}
           onKeyDown={onKeyDown}
+          disabled={disabled}
         />
         {open && (
           <div className="departure-suggestions">
