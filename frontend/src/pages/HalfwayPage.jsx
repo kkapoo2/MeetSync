@@ -27,7 +27,7 @@ export default function HalfwayPage({ members = [] }) {
   const token = meetingSession?.token;
 
   const memberLocations =
-    locationData?.meeting_id === meetingId
+    locationData && locationData.meeting_id === meetingId
       ? locationData.locations
       : [];
 
@@ -105,38 +105,38 @@ export default function HalfwayPage({ members = [] }) {
     [meetingId, token],
   );
 
-  
-async function selectDeparture(result) {
-  if (!meetingId || !token || savingDeparture) return;
 
-  setSavingDeparture(true);
-  setLocationError("");
+  async function selectDeparture(result) {
+    if (!meetingId || !token || savingDeparture) return;
 
-  try {
-    await meetingRequest(
-      `/meetings/${meetingId}/locations`,
-      {
-        method: "PUT",
-        token,
-        body: {
-          place_name: result.place_name,
-          address: result.address ?? "",
-          latitude: Number(result.latitude),
-          longitude: Number(result.longitude),
-        },
-      }
-    );
+    setSavingDeparture(true);
+    setLocationError("");
 
-    await loadLocations();
+    try {
+      await meetingRequest(
+        `/meetings/${meetingId}/locations`,
+        {
+          method: "PUT",
+          token,
+          body: {
+            place_name: result.place_name,
+            address: result.address ?? "",
+            latitude: Number(result.latitude),
+            longitude: Number(result.longitude),
+          },
+        }
+      );
 
-    notify("출발지가 저장되었어요.");
-  } catch (error) {
-    setLocationError(error.message);
-    notify(error.message);
-  } finally {
-    setSavingDeparture(false);
+      await loadLocations();
+
+      notify("출발지가 저장되었어요.");
+    } catch (error) {
+      setLocationError(error.message);
+      notify(error.message);
+    } finally {
+      setSavingDeparture(false);
+    }
   }
-}
 
 
   return (

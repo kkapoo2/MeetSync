@@ -68,6 +68,7 @@ export default function DepartureSearch({
     setActiveIndex(-1);
 
     if (searchPlaces) {
+      setQuery(value ?? "");
       await onSelect(result);
     } else {
       onSelect(result.name);
