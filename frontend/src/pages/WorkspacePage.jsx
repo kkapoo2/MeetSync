@@ -2,29 +2,17 @@ import { useEffect, useState } from "react";
 import Button from "../components/common/Button.jsx";
 import Icon from "../components/common/Icon.jsx";
 import Avatars from "../components/common/Avatars.jsx";
+import { people } from "../data/mockData.js";
 import { useMeeting } from "../state/MeetingContext.jsx";
-import { meetingRequest } from "../utils/meetingApi.js";
 import DashboardPage from "./DashboardPage.jsx";
 import WhenWePage from "./WhenWePage.jsx";
 import HalfwayPage from "./HalfwayPage.jsx";
 import PickTogetherPage from "./PickTogetherPage.jsx";
-
-const avatarColors = ["#e9ddfa", "#fbe4cf", "#dcece6", "#f6dee8", "#dfe6fc"];
-
-function avatarColor(memberId) {
-  return avatarColors[Number(memberId) % avatarColors.length];
-}
+import { meetingRequest } from "../utils/meetingApi.js";
 
 export default function WorkspacePage() {
-  const {
-    meetingSession,
-    setView,
-    group,
-    tab,
-    setTab,
-    copy,
-    enabledFeatures,
-  } = useMeeting();
+  const { meetingSession, setView, group, tab, setTab, copy, enabledFeatures } =
+    useMeeting();
 
   const [dashboard, setDashboard] = useState(null);
   const [error, setError] = useState("");
@@ -32,37 +20,65 @@ export default function WorkspacePage() {
   const token = meetingSession?.token;
 
   useEffect(() => {
-    setDashboard(null);
-    setError("");
-    if (!meetingId || !token) return;
+  setDashboard(null);
+  setError("");
+  if (!meetingId || !token) return;
 
-    const controller = new AbortController();
+  const controller = new AbortController();
+  let refreshTimer;
 
-    meetingRequest(`/meetings/${meetingId}/dashboard`, {
-      token,
-      signal: controller.signal,
-    })
-      .then((data) => {
-        if (!controller.signal.aborted) setDashboard(data);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) {
-          setError("참가자 정보를 불러오지 못했어요.");
-        }
+  async function refreshDashboard() {
+    try {
+      const data = await meetingRequest(`/meetings/${meetingId}/dashboard`, {
+        token,
+        signal: controller.signal,
       });
 
-    return () => controller.abort();
-  }, [meetingId, token]);
+      if (!controller.signal.aborted) {
+        setDashboard(data);
+        setError("");
+      }
+    } catch {
+      if (!controller.signal.aborted) {
+        setError("참가자 정보를 불러오지 못했어요.");
+      }
+    } finally {
+      if (!controller.signal.aborted) {
+        refreshTimer = window.setTimeout(refreshDashboard, 5000);
+      }
+    }
+  }
 
-  const currentDashboard =
-    dashboard?.meeting.id === meetingId ? dashboard : null;
-  const members = currentDashboard?.members ?? [];
+  refreshDashboard();
+
+  return () => {
+    window.clearTimeout(refreshTimer);
+    controller.abort();
+  };
+}, [meetingId, token]);
+
+  const currentDashboard = dashboard?.meeting.id === meetingId ? dashboard : null;
+
+  const members = (currentDashboard?.members ?? []).map((member, index) => ({
+    ...member,
+    initials: member.nickname.slice(0, 1),
+    color: people[index % people.length].color,
+  }));
+
   const inviteCode =
     currentDashboard?.meeting.invite_code ?? meetingSession?.inviteCode;
+  useEffect(() => {
+  if (!meetingId || !inviteCode) return;
+
+  const url = new URL(window.location.href);
+  if (url.searchParams.get("invite") === inviteCode) return;
+
+  url.searchParams.set("invite", inviteCode);
+  window.history.replaceState(window.history.state, "", url);
+}, [meetingId, inviteCode]);
+
   const activeTab =
-    tab === 0 || enabledFeatures.some((feature) => feature.id === tab)
-      ? tab
-      : 0;
+    tab === 0 || enabledFeatures.some((feature) => feature.id === tab) ? tab : 0;
 
   return (
     <main className="workspace section-shell">
@@ -88,8 +104,12 @@ export default function WorkspacePage() {
               <>
                 <div className="avatars" role="group" aria-label="모임 참가자">
                   {members.slice(0, 4).map((member) => (
-                    <span key={member.id} title={member.nickname} style={{ backgroundColor: avatarColor(member.id) }}>
-                      {member.nickname.slice(0, 1)}
+                    <span
+                      key={member.id}
+                      title={member.nickname}
+                      style={{ background: member.color }}
+                    >
+                      {member.initials}
                     </span>
                   ))}
                   {members.length > 4 && (
@@ -132,7 +152,7 @@ export default function WorkspacePage() {
 
       {activeTab === 0 && <DashboardPage />}
       {activeTab === 1 && <WhenWePage />}
-      {activeTab === 2 && <HalfwayPage />}
+      {activeTab === 2 && <HalfwayPage members={members} />}
       {activeTab === 3 && <PickTogetherPage />}
     </main>
   );
