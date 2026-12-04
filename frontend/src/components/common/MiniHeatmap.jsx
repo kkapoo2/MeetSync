@@ -8,6 +8,7 @@ export default function MiniHeatmap({
   onSelectionChange,
   counts = scheduleCounts,
   showSelection = true,
+  previewSelection = false,
   dates,
   showCounts = false,
   getSlotId,
@@ -35,12 +36,26 @@ export default function MiniHeatmap({
           <span className="time-label">{time}:00</span>
           {values.slice(row * columnCount, (row + 1) * columnCount).map((v, col) => (
             <button
-              aria-label={`${dates ? `${dates[col]} ` : ""}${dayLabels[col]}요일 ${time}시 ${v}명 가능`}
+
+              aria-label={`${dates ? `${dates[col]} ` : ""}${dayLabels[col]}요일 ${time}시 ${v}명 가능${showSelection && selected.includes(slotId(row, col))
+                  ? ", 내가 선택한 시간"
+                  : ""
+                }`}
+
               key={col}
               type="button"
               aria-pressed={interactive ? selected.includes(slotId(row, col)) : undefined}
               tabIndex={interactive ? 0 : -1}
-              className={`heat-cell heat-${v} ${showSelection && selected.includes(slotId(row, col)) ? (interactive || showCounts ? "draft-selected" : "chosen") : ""}`}
+
+              className={`heat-cell heat-${v} ${showSelection && selected.includes(slotId(row, col))
+                ? previewSelection && !interactive
+                  ? "preview-selected"
+                  : interactive || showCounts
+                    ? "draft-selected"
+                    : "chosen"
+                : ""
+                }`}
+
               onClick={() =>
                 interactive &&
                 setSelected((s) =>
