@@ -95,13 +95,17 @@ export function MeetingProvider({ children }) {
     setView("start");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+    const inviteCode = meetingSession?.inviteCode ?? "MEET24";
+  const inviteUrl =
+    `${window.location.origin}${window.location.pathname}?invite=` +
+    encodeURIComponent(inviteCode);
+
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(
-        `${window.location.origin}${window.location.pathname}?invite=${meetingSession?.inviteCode ?? "MEET24"}`,      );
+      await navigator.clipboard.writeText(inviteUrl);
       notify("초대 링크를 복사했어요. 친구에게 공유해 보세요!");
     } catch {
-      notify("초대 코드 MEET24를 친구에게 공유해 주세요.");
+      notify(`초대 코드 ${inviteCode}를 친구에게 공유해 주세요.`);
     }
   };
   return (
@@ -147,6 +151,7 @@ export function MeetingProvider({ children }) {
         notify,
         openDemo,
         copy,
+        inviteUrl,
         meetingSession,
         setMeetingSession,
       }}

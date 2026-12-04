@@ -1,6 +1,8 @@
 import Button from "../components/common/Button.jsx";
 import Icon from "../components/common/Icon.jsx";
 import { useMeeting } from "../state/MeetingContext.jsx";
+import { useEffect, useState } from "react";
+import { meetingRequest } from "../utils/meetingApi.js";
 
 function formatWhenWeSlot(slot) {
   if (!slot) return "";
@@ -39,6 +41,69 @@ export default function DashboardPage({ dashboard } = {}) {
     notify,
     enabledFeatures,
   } = useMeeting();
+  const [voteResult, setVoteResult] = useState(null);
+const meetingId = meetingSession?.id;
+const token = meetingSession?.token;
+const pickTogetherEnabled = enabledFeatures.some((feature) => feature.id === 3);
+
+useEffect(() => {
+  setVoteResult(null);
+  if (!meetingId || !token || !pickTogetherEnabled) return;
+
+  const controller = new AbortController();
+  let timer;
+
+  async function loadVoteResult() {
+    try {
+      const result = await meetingRequest(
+        `/meetings/${meetingId}/votes/result`,
+        { token, signal: controller.signal },
+      );
+
+      if (!controller.signal.aborted) {
+        setVoteResult(result);
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        console.error("PickTogether 결과 조회 실패", error);
+      }
+    } finally {
+      if (!controller.signal.aborted) {
+        timer = window.setTimeout(loadVoteResult, 5000);
+      }
+    }
+  }
+
+  loadVoteResult();
+
+  return () => {
+    window.clearTimeout(timer);
+    controller.abort();
+  };
+}, [meetingId, token, pickTogetherEnabled]);
+
+const currentVoteResult =
+  voteResult?.meeting_id === meetingId ? voteResult : null;
+
+const pickTogetherComplete = meetingSession
+  ? currentVoteResult?.all_submitted === true
+  : votes.length > 0;
+
+const topVoteNames = pickTogetherComplete && currentVoteResult
+  ? [
+      ...(currentVoteResult.food ?? []),
+      ...(currentVoteResult.activity ?? []),
+    ]
+      .filter((option) => option.vote_count > 0)
+      .sort((a, b) => b.vote_count - a.vote_count || a.option_id - b.option_id)
+      .slice(0, 2)
+      .map((option) => option.name)
+      .join(" · ")
+  : "";
+
+const pickTogetherText = meetingSession
+  ? topVoteNames || "함께 취향을 골라주세요"
+  : votes.join(", ") || "함께 취향을 골라주세요";
 
   const whenweStatus = dashboard?.features?.whenwe?.status;
   const whenweComplete = meetingSession
@@ -56,7 +121,7 @@ export default function DashboardPage({ dashboard } = {}) {
   const cardText = {
     1: whenweText,
     2: place,
-    3: votes.length ? votes.join(", ") : "함께 취향을 골라주세요",
+    3: pickTogetherText,
   };
 
   const confirmedSummary = enabledFeatures
@@ -103,6 +168,7 @@ export default function DashboardPage({ dashboard } = {}) {
       >
         {enabledFeatures.map((feature) => {
           const scheduleComplete = feature.id === 1 && whenweComplete;
+          const voteComplete = feature.id === 3 && pickTogetherComplete;
 
           return (
             <button
@@ -114,10 +180,10 @@ export default function DashboardPage({ dashboard } = {}) {
               <span className={`feature-icon ${feature.color}`}>
                 <Icon name={feature.icon} size={25} />
               </span>
-              <span className={scheduleComplete ? "status" : "status pending"}>
+              <span className={scheduleComplete || voteComplete ? "status" : "status pending"}>
                 {scheduleComplete
                   ? "제출 완료"
-                  : feature.id === 3 && votes.length
+                  : voteComplete
                     ? "투표 완료"
                     : "진행 중"}
               </span>
