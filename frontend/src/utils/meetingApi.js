@@ -26,11 +26,15 @@ export async function meetingRequest(
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(
+    const error = new Error(
       typeof data.detail === "string"
         ? data.detail
         : "요청을 처리하지 못했어요.",
     );
+
+    error.status = response.status;
+
+    throw error;
   }
 
   return data;
