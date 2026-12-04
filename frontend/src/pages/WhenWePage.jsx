@@ -95,18 +95,41 @@ function DemoWhenWePage() {
             selectedDate={activeScheduleDate}
           />
 
-          <MiniHeatmap
-            interactive={editingSchedule}
-            showCounts
-            showSelection={editingSchedule}
-            counts={availabilityCounts}
-            dates={scheduleDates}
-            selectedSlots={selectedSlots}
-            onSelectionChange={setSelectedSlots}
-            getSlotId={(row, column) =>
-              getScheduleSlotId(row, scheduleDates[column])
+
+          <div
+            className={
+              editingSchedule ? "" : "schedule-selection-preview"
             }
-          />
+          >
+            <MiniHeatmap
+              interactive={editingSchedule}
+              showCounts
+              showSelection={true}
+              previewSelection={!editingSchedule}
+              counts={availabilityCounts}
+              dates={scheduleDates}
+              selectedSlots={selectedSlots}
+              onSelectionChange={setSelectedSlots}
+              getSlotId={(row, column) =>
+                getScheduleSlotId(row, scheduleDates[column])
+              }
+            />
+          </div>
+
+          {!editingSchedule && selectedSlots.length > 0 && (
+            <div className="schedule-my-selection">
+              <span className="schedule-selection-mark">
+                <Icon name="check" size={11} />
+              </span>
+
+              <span>내가 선택한 시간</span>
+
+              <span className="schedule-selection-count">
+                {selectedSlots.length}개 시간대
+              </span>
+            </div>
+          )}
+
 
           <div className="heat-legend">
             <span>가능한 인원</span>
@@ -121,7 +144,7 @@ function DemoWhenWePage() {
           <p className="schedule-status" aria-live="polite">
             {editingSchedule
               ? "가능한 시간을 선택해 주세요. 선택한 시간은 제출 후 합계에 반영돼요."
-              : "일정이 제출되었어요. 내 선택 표시 없이 전체 참석 인원만 보여드려요."}
+              : "일정이 제출되었어요. 보라색 테두리로 내가 선택한 시간을 확인할 수 있어요."}
           </p>
 
           <Button
@@ -320,19 +343,47 @@ function ConnectedWhenWePage({ session }) {
 
           <ScheduleWeekHeading dates={dates} selectedDate={startDate} />
 
-          <MiniHeatmap
-            interactive={Boolean(schedule) && editing && !saving}
-            showCounts
-            showSelection={editing}
-            counts={counts}
-            dates={dates}
-            selectedSlots={selected}
-            onSelectionChange={setSelected}
-            getSlotId={(row, column) => getScheduleSlotId(row, dates[column])}
-            totalCount={participants.length}
-          />
 
-          {error && <p role="alert">{error}</p>}
+          <div className={editing ? "" : "schedule-selection-preview"}>
+            <MiniHeatmap
+              interactive={Boolean(schedule) && editing && !saving}
+              showCounts
+              showSelection={true}
+              previewSelection={!editing}
+              counts={counts}
+              dates={dates}
+              selectedSlots={selected}
+              onSelectionChange={(updater) => {
+                setSelected(updater);
+                setError("");
+              }}
+              getSlotId={(row, column) =>
+                getScheduleSlotId(row, dates[column])
+              }
+              totalCount={participants.length}
+            />
+          </div>
+
+          {schedule && !editing && selected.length > 0 && (
+            <div className="schedule-my-selection">
+              <span className="schedule-selection-mark">
+                <Icon name="check" size={11} />
+              </span>
+
+              <span>내가 선택한 시간</span>
+
+              <span className="schedule-selection-count">
+                {selected.length}개 시간대
+              </span>
+            </div>
+          )}
+
+
+          {error && (
+            <p className="schedule-error" role="alert">
+              {error}
+            </p>
+          )}
 
           <Button
             className="button primary"

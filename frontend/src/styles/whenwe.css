@@ -196,3 +196,46 @@
 .participant-list .status {
   margin-left: auto;
 }
+
+.calendar-panel .schedule-selection-preview
+.heat-cell.preview-selected {
+  position: relative;
+  box-shadow: inset 0 0 0 2px #9670dc;
+}
+
+
+.schedule-my-selection {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 15px;
+  font-size: 10px;
+  color: #a28aba;
+}
+
+.schedule-selection-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border: 1.5px solid #9670dc;
+  border-radius: 4px;
+  color: #8452d4;
+  background: #f8f5fc;
+}
+
+.schedule-selection-count {
+  margin-left: auto;
+  color: #9670dc;
+  font-weight: 500;
+}
+.schedule-selection-mark svg {
+  display: none;
+}
+
+.calendar-panel p.schedule-error {
+  margin-top: 12px;
+  font-size: 11px;
+  color: #c97886;
+  line-height: 1.6;
+}
