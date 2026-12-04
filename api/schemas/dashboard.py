@@ -63,3 +63,4 @@ class DashboardResponse(BaseModel):
     is_host: bool
 
     confirmation: ConfirmationSummary | None = None
+    recommended_start_at: datetime | None = None

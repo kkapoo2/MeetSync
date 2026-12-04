@@ -150,7 +150,7 @@ export default function WorkspacePage() {
         ))}
       </div>
 
-      {activeTab === 0 && <DashboardPage />}
+      {activeTab === 0 && <DashboardPage dashboard={currentDashboard} />}
       {activeTab === 1 && <WhenWePage />}
       {activeTab === 2 && <HalfwayPage members={members} />}
       {activeTab === 3 && <PickTogetherPage />}

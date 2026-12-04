@@ -1,5 +1,6 @@
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import func, select
+from datetime import UTC
 
 from api.models.meeting import Meeting
 from api.models.member import Member
@@ -201,10 +202,26 @@ async def get_dashboard(
             for feature in enabled_features
         )
     )
+    recommended_start_at = None
 
+    if whenwe.status in ("submitted", "confirmed"):
+        slot = await db.scalar(
+            select(Availability.slot_start)
+            .join(Member, Availability.member_id == Member.id)
+            .where(Member.meeting_id == meeting.id)
+            .group_by(Availability.slot_start)
+            .order_by(
+                func.count(Availability.member_id).desc(),
+                Availability.slot_start.asc(),
+            )
+            .limit(1)
+        )
+
+        if slot is not None:
+            recommended_start_at = slot.replace(tzinfo=UTC)
     return DashboardResponse(
         meeting=MeetingResponse.model_validate(meeting),
-
+        recommended_start_at=recommended_start_at,
         current_member=MemberResponse.model_validate(
             current_member
         ),
