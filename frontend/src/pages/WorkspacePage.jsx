@@ -11,8 +11,18 @@ import PickTogetherPage from "./PickTogetherPage.jsx";
 import { meetingRequest } from "../utils/meetingApi.js";
 
 export default function WorkspacePage() {
-  const { meetingSession, setView, group, tab, setTab, copy, enabledFeatures } =
-    useMeeting();
+  const {
+    meetingSession,
+    setMeetingSession,
+    setView,
+    setCode,
+    group,
+    tab,
+    setTab,
+    copy,
+    enabledFeatures,
+    notify,
+  } = useMeeting();
 
   const [dashboard, setDashboard] = useState(null);
   const [error, setError] = useState("");
@@ -20,42 +30,62 @@ export default function WorkspacePage() {
   const token = meetingSession?.token;
 
   useEffect(() => {
-  setDashboard(null);
-  setError("");
-  if (!meetingId || !token) return;
+    setDashboard(null);
+    setError("");
+    if (!meetingId || !token) return;
 
-  const controller = new AbortController();
-  let refreshTimer;
+    const controller = new AbortController();
+    let refreshTimer;
 
-  async function refreshDashboard() {
-    try {
-      const data = await meetingRequest(`/meetings/${meetingId}/dashboard`, {
-        token,
-        signal: controller.signal,
-      });
+    async function refreshDashboard() {
+      try {
+        const data = await meetingRequest(`/meetings/${meetingId}/dashboard`, {
+          token,
+          signal: controller.signal,
+        });
 
-      if (!controller.signal.aborted) {
-        setDashboard(data);
-        setError("");
-      }
-    } catch {
-      if (!controller.signal.aborted) {
+        if (!controller.signal.aborted) {
+          setDashboard(data);
+          setError("");
+        }
+      } catch (error) {
+        if (controller.signal.aborted) return;
+
+        if ([401, 403, 404].includes(error.status)) {
+          controller.abort();
+
+          const url = new URL(window.location.href);
+          url.searchParams.delete("invite");
+
+          window.history.replaceState(
+            window.history.state,
+            "",
+            url
+          );
+
+          setMeetingSession(null);
+          setCode("");
+          setView("landing");
+
+          notify("유효하지 않은 모임이에요. 다시 참여해 주세요.");
+          return;
+        }
+
         setError("참가자 정보를 불러오지 못했어요.");
-      }
-    } finally {
-      if (!controller.signal.aborted) {
-        refreshTimer = window.setTimeout(refreshDashboard, 5000);
+      } finally {
+        if (!controller.signal.aborted) {
+          refreshTimer = window.setTimeout(refreshDashboard, 5000);
+        }
       }
     }
-  }
 
-  refreshDashboard();
+    refreshDashboard();
 
-  return () => {
-    window.clearTimeout(refreshTimer);
-    controller.abort();
-  };
-}, [meetingId, token]);
+    return () => {
+      window.clearTimeout(refreshTimer);
+      controller.abort();
+    };
+  }, [meetingId, token]);
 
   const currentDashboard = dashboard?.meeting.id === meetingId ? dashboard : null;
 
@@ -68,14 +98,14 @@ export default function WorkspacePage() {
   const inviteCode =
     currentDashboard?.meeting.invite_code ?? meetingSession?.inviteCode;
   useEffect(() => {
-  if (!meetingId || !inviteCode) return;
+    if (!meetingId || !inviteCode) return;
 
-  const url = new URL(window.location.href);
-  if (url.searchParams.get("invite") === inviteCode) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("invite") === inviteCode) return;
 
-  url.searchParams.set("invite", inviteCode);
-  window.history.replaceState(window.history.state, "", url);
-}, [meetingId, inviteCode]);
+    url.searchParams.set("invite", inviteCode);
+    window.history.replaceState(window.history.state, "", url);
+  }, [meetingId, inviteCode]);
 
   const activeTab =
     tab === 0 || enabledFeatures.some((feature) => feature.id === tab) ? tab : 0;
