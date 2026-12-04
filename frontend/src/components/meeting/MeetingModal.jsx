@@ -2,8 +2,10 @@ import TextInput from "../common/TextInput.jsx";
 import Button from "../common/Button.jsx";
 import Icon from "../../components/common/Icon.jsx";
 import { useMeeting } from "../../state/MeetingContext.jsx";
-export default function MeetingModal({ inviteQrSrc = "" }) {
-  const { modal, setModal, group, setGroup, code, setCode, notify, openDemo, copy, meetingSession, } = useMeeting();
+import { QRCodeSVG } from "qrcode.react";
+
+export default function MeetingModal({}) {
+  const { modal, setModal, group, setGroup, code, setCode, notify, openDemo, copy, meetingSession,inviteUrl, } = useMeeting();
   return (
     modal && (
       <div className="modal-backdrop" onClick={() => setModal(null)}>
@@ -103,23 +105,22 @@ export default function MeetingModal({ inviteQrSrc = "" }) {
                 </button>
               </div>
               <div className="qr-placeholder">
-                <div className="invite-qr-slot">
-                  {inviteQrSrc ? (
-                    <img src={inviteQrSrc} alt="모임 참여용 초대 QR 코드" />
+              <div className="invite-qr-slot">
+                  {inviteUrl ? (
+                    <QRCodeSVG
+                      value={inviteUrl}
+                      size={88}
+                      marginSize={4}
+                      title="모임 참여용 초대 QR 코드"
+                    />
                   ) : (
-                    <div className="invite-qr-empty" aria-label="초대 QR 이미지가 들어갈 공간">
-                      <Icon name="link" size={24} />
-                      <span>QR 코드 영역</span>
-                    </div>
+                    <span>초대 링크를 준비 중이에요.</span>
                   )}
                 </div>
+
                 <div className="invite-qr-description">
                   <strong>QR 코드로 참여해요</strong>
-                  <span>
-                    {inviteQrSrc
-                      ? "카메라로 스캔하면 바로 모임에 참여할 수 있어요."
-                      : "초대 QR 이미지가 표시될 공간이에요."}
-                  </span>
+                  <span>카메라로 스캔하면 모임 참여 화면이 열려요.</span>
                 </div>
               </div>
               <Button className="button secondary" onClick={copy}>
