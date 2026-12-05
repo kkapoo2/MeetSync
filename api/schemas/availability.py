@@ -10,14 +10,17 @@ WINDOW_DAYS = 7
 
 class AvailabilityCreate(BaseModel):
     model_config = ConfigDict(
+        extra="forbid",
         json_schema_extra={
             "examples": [
                 {
                     "start_date": "2026-12-05",
-                    "slot_starts": ["2026-12-05T14:00:00+09:00"],
+                    "slot_starts": [
+                        "2026-12-05T14:00:00+09:00"
+                    ],
                 }
             ]
-        }
+        },
     )
 
     start_date: date

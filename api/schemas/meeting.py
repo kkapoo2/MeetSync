@@ -1,16 +1,18 @@
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 
 from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
     model_validator,
+    field_validator,
 )
 
 
 class MeetingCreate(BaseModel):
     model_config = ConfigDict(
-        str_strip_whitespace=True
+        str_strip_whitespace=True,
+        extra="forbid",
     )
 
     title: str = Field(min_length=1, max_length=100)
@@ -66,6 +68,14 @@ class MeetingResponse(BaseModel):
 
     status: str
     created_at: datetime
+    
+    @field_validator("created_at", mode="after")
+    @classmethod
+    def attach_timezone(cls, value: datetime) -> datetime:
+        if value.tzinfo is None:
+            return value.replace(tzinfo=UTC)
+
+        return value
 
 
 class MeetingCreateResponse(MeetingResponse):

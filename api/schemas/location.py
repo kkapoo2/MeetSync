@@ -1,12 +1,18 @@
-from datetime import datetime
+from datetime import UTC, datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+)
 
 
 #출발지 등록 및 수정 요청
 class LocationUpdate(BaseModel):
     model_config = ConfigDict(
-        str_strip_whitespace=True
+        str_strip_whitespace=True,
+        extra="forbid",
     )
 
     place_name: str = Field(
@@ -45,6 +51,14 @@ class LocationResponse(BaseModel):
     longitude: float
 
     updated_at: datetime
+
+    @field_validator("updated_at", mode="after")
+    @classmethod
+    def attach_timezone(cls, value: datetime) -> datetime:
+        if value.tzinfo is None:
+            return value.replace(tzinfo=UTC)
+
+        return value
 
 
 #참여자별 출발지 정보

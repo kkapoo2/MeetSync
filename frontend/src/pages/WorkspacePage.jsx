@@ -88,7 +88,10 @@ export default function WorkspacePage() {
     };
   }, [meetingId, token]);
 
-  const currentDashboard = dashboard?.meeting.id === meetingId ? dashboard : null;
+  const currentDashboard =
+    dashboard?.meeting?.id === meetingId
+      ? dashboard
+      : null;
 
   const members = (currentDashboard?.members ?? []).map((member, index) => ({
     ...member,
@@ -110,6 +113,8 @@ export default function WorkspacePage() {
 
   const activeTab =
     tab === 0 || enabledFeatures.some((feature) => feature.id === tab) ? tab : 0;
+  const isWorkspaceLoading =
+    Boolean(meetingSession) && !currentDashboard;
 
   return (
     <main className="workspace section-shell">
@@ -181,35 +186,69 @@ export default function WorkspacePage() {
         ))}
       </div>
 
-      {currentDashboard?.is_confirmed === true &&
-        activeTab !== 0 && (
-          <ConfirmedNotice />
-        )}
+      {isWorkspaceLoading ? (
+        <div
+          className="workspace-loading"
+          role={error ? "alert" : "status"}
+        >
+          <div className="workspace-loading-icon">
+            <Icon name="calendar" size={28} />
+          </div>
 
-      {activeTab === 0 && (
-        <DashboardPage dashboard={currentDashboard} />
+          <h3>
+            {error
+              ? "모임 정보를 불러오지 못했어요."
+              : "우리의 모임을 준비하고 있어요."}
+          </h3>
+
+          <p>
+            {error
+              ? "잠시 후 자동으로 다시 연결할게요."
+              : "잠시만 기다려 주세요!"}
+          </p>
+        </div>
+      ) : (
+        <>
+          {currentDashboard?.is_confirmed === true &&
+            activeTab !== 0 && (
+              <ConfirmedNotice />
+            )}
+
+          {activeTab === 0 && (
+            <DashboardPage
+              dashboard={currentDashboard}
+            />
+          )}
+
+          {activeTab === 1 && (
+            <WhenWePage
+              readOnly={
+                currentDashboard?.is_confirmed === true
+              }
+            />
+          )}
+
+          {activeTab === 2 && (
+            <HalfwayPage
+              members={members}
+              readOnly={
+                currentDashboard?.is_confirmed === true
+              }
+              confirmation={
+                currentDashboard?.confirmation ?? null
+              }
+            />
+          )}
+
+          {activeTab === 3 && (
+            <PickTogetherPage
+              readOnly={
+                currentDashboard?.is_confirmed === true
+              }
+            />
+          )}
+        </>
       )}
-
-      {activeTab === 1 && (
-        <WhenWePage
-          readOnly={currentDashboard?.is_confirmed === true}
-        />
-      )}
-
-      {activeTab === 2 && (
-        <HalfwayPage
-          members={members}
-          readOnly={currentDashboard?.is_confirmed === true}
-          confirmation={currentDashboard?.confirmation ?? null}
-        />
-      )}
-
-      {activeTab === 3 && (
-        <PickTogetherPage
-          readOnly={currentDashboard?.is_confirmed === true}
-        />
-      )}
-
     </main>
   );
 }

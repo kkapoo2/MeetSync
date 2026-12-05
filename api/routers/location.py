@@ -55,32 +55,57 @@ async def search_departure(
         async with httpx.AsyncClient(timeout=8.0) as client:
             response = await client.get(
                 "https://dapi.kakao.com/v2/local/search/keyword.json",
-                headers={"Authorization": f"KakaoAK {key}"},
-                params={"query": query, "size": 8},
+                headers={
+                    "Authorization": f"KakaoAK {key}"
+                },
+                params={
+                    "query": query,
+                    "size": 8,
+                },
             )
+
         response.raise_for_status()
         documents = response.json()["documents"]
+
+        return [
+            {
+                "id": place["id"],
+                "place_name": place["place_name"],
+                "address": (
+                    place["road_address_name"]
+                    or place["address_name"]
+                ),
+                "latitude": float(place["y"]),
+                "longitude": float(place["x"]),
+            }
+            for place in documents
+        ]
+
     except httpx.HTTPStatusError as exc:
         raise HTTPException(
             status_code=502,
-            detail=f"카카오 장소 검색 호출 실패 ({exc.response.status_code})",
+            detail=(
+                "카카오 장소 검색 호출 실패 "
+                f"({exc.response.status_code})"
+            ),
         ) from exc
-    except (httpx.RequestError, ValueError, KeyError) as exc:
+
+    except httpx.TimeoutException as exc:
+        raise HTTPException(
+            status_code=504,
+            detail="장소 검색 응답이 지연되고 있습니다. 다시 시도해 주세요.",
+        ) from exc
+
+    except (
+        httpx.RequestError,
+        ValueError,
+        KeyError,
+        TypeError,
+    ) as exc:
         raise HTTPException(
             status_code=502,
             detail="카카오 장소 검색 응답을 받아오지 못했어요.",
         ) from exc
-
-    return [
-        {
-            "id": place["id"],
-            "place_name": place["place_name"],
-            "address": place["road_address_name"] or place["address_name"],
-            "latitude": float(place["y"]),
-            "longitude": float(place["x"]),
-        }
-        for place in documents
-    ]
 
 
 #내 출발지 등록 및 수정
@@ -98,7 +123,11 @@ async def save_departure(
 ) -> LocationResponse:
 
     #모임 상태 및 Halfway 기능 검증
-    await validate_halfway(db, meeting_id)
+    await validate_halfway(
+    db,
+    meeting_id,
+    for_update=True,
+)
 
     #현재 참여자의 출발지 저장
     location = await update_location(

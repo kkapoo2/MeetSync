@@ -60,7 +60,18 @@ async def update_votes(
 
     if not option_ids or len(options) != len(option_ids):
         raise ValueError("유효하지 않은 투표 선택지가 포함되어 있습니다.")
+    
+    #음식 및 활동 각각 최소 하나 이상 선택
+    categories = {
+        option.category
+        for option in options
+    }
 
+    if not {"food", "activity"}.issubset(categories):
+        raise ValueError(
+            "음식과 활동을 각각 하나 이상 선택해 주세요."
+        )
+    
     #기존 투표 삭제
     await db.execute(
         delete(Vote).where(

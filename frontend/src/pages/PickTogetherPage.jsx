@@ -87,6 +87,20 @@ function VotePage({ session, meeting, readOnly = false, }) {
   const loading = Boolean(session && !choices && !loadErrors["선택지"]);
 
   const canVote = !session || (Boolean(choices) && loadedSelection);
+  const hasSelectedFood = options.some(
+    (option) =>
+      option.category === "food" &&
+      selected.includes(option.id),
+  );
+
+  const hasSelectedActivity = options.some(
+    (option) =>
+      option.category === "activity" &&
+      selected.includes(option.id),
+  );
+
+  const hasRequiredSelections =
+    hasSelectedFood && hasSelectedActivity;
   const recommendedFoods =
     totals?.recommendation?.food ?? [];
 
@@ -125,7 +139,10 @@ function VotePage({ session, meeting, readOnly = false, }) {
 
   async function submitVote() {
     if (readOnly) return;
-    if (!canVote || !selected.length || saving) return;
+
+    if (!canVote || !hasRequiredSelections || saving) {
+      return;
+    }
     if (session) {
       setSaving(true);
       setError("");
@@ -154,7 +171,10 @@ function VotePage({ session, meeting, readOnly = false, }) {
         </span>
         <div>
           <h2>우리의 취향이 만나는 순간</h2>
-          <p>함께 먹고, 함께 즐기고 싶은 것을 골라주세요. 여러 개 선택해도 좋아요!</p>
+          <p>
+            함께 먹고, 함께 즐기고 싶은 것을 골라주세요.
+            음식과 활동을 각각 하나 이상 선택해 주세요!
+          </p>
         </div>
       </div>
       {loading && <p role="status">투표 항목을 불러오는 중이에요.</p>}
@@ -373,21 +393,32 @@ function VotePage({ session, meeting, readOnly = false, }) {
 
       <div className="finalize-panel">
         <p>
-          {selectedNames.length
-            ? `${selectedNames.join(", ")} · 우리의 취향이 모이고 있어요!`
-            : "마음에 드는 음식과 활동을 골라주세요."}
+          {readOnly
+            ? "우리의 취향이 최종 약속에 반영되었어요."
+            : !hasSelectedFood
+              ? "마음에 드는 음식을 하나 이상 골라주세요."
+              : !hasSelectedActivity
+                ? "함께 즐기고 싶은 활동을 하나 이상 골라주세요."
+                : `${selectedNames.join(", ")} · 우리의 취향이 모이고 있어요!`}
         </p>
+
         <Button
           className="button primary"
           disabled={
             readOnly ||
             !canVote ||
-            !selected.length ||
+            !hasRequiredSelections ||
             saving
           }
           onClick={submitVote}
         >
-          {saving ? "저장 중…" : "투표 완료하기"} <Icon name="check" size={17} />
+          {readOnly
+            ? "취향 투표 확정 완료"
+            : saving
+              ? "저장 중…"
+              : "투표 완료하기"}
+
+          <Icon name="check" size={17} />
         </Button>
       </div>
     </>
