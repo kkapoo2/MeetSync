@@ -133,7 +133,7 @@ async def get_vote_result(
 
         vote_percent = (
             round(vote_count / submitted_count * 100, 2)
-            if member_count
+            if submitted_count
             else 0.0
         )
 

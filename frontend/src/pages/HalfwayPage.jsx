@@ -7,7 +7,11 @@ import { people, placeCandidates } from "../data/mockData.js";
 import { useMeeting } from "../state/MeetingContext.jsx";
 import { meetingRequest } from "../utils/meetingApi.js";
 
-export default function HalfwayPage({ members = [] }) {
+export default function HalfwayPage({
+  members = [],
+  readOnly = false,
+  confirmation = null,
+}) {
   const {
     meetingSession,
     nickname,
@@ -27,6 +31,8 @@ export default function HalfwayPage({ members = [] }) {
   const [loadingRecommendations, setLoadingRecommendations] = useState(false);
   const [recommendationError, setRecommendationError] = useState("");
   const [hasRequested, setHasRequested] = useState(false);
+  const [loadingSavedRecommendations, setLoadingSavedRecommendations] =
+    useState(false);
 
   const meetingId = meetingSession?.id;
   const token = meetingSession?.token;
@@ -78,6 +84,71 @@ export default function HalfwayPage({ members = [] }) {
     [meetingId, token]
   );
 
+  const loadSavedRecommendations = useCallback(
+    async (signal) => {
+      if (!meetingId || !token) return;
+
+      const data = await meetingRequest(
+        `/meetings/${meetingId}/locations/recommend`,
+        {
+          method: "GET",
+          token,
+          signal,
+        }
+      );
+
+      if (signal?.aborted) return;
+
+      const items = data?.recommendations ?? [];
+
+      setRecommendations(items);
+      setHasRequested(items.length > 0);
+
+      setSelectedRecommendation((previous) => {
+        return (
+          items.find(
+            (item) =>
+              item.place_name === previous?.place_name &&
+              item.latitude === previous?.latitude &&
+              item.longitude === previous?.longitude
+          ) ??
+          items[0] ??
+          null
+        );
+      });
+    },
+    [meetingId, token]
+  );
+
+  useEffect(() => {
+    if (!readOnly || !confirmation || !recommendations.length) {
+      return;
+    }
+
+    const confirmedCandidate = recommendations.find(
+      (candidate) =>
+        candidate.place_name === confirmation.place_name &&
+        Math.abs(
+          Number(candidate.latitude) -
+          Number(confirmation.latitude)
+        ) < 0.000001 &&
+        Math.abs(
+          Number(candidate.longitude) -
+          Number(confirmation.longitude)
+        ) < 0.000001
+    );
+
+    if (confirmedCandidate) {
+      setSelectedRecommendation(confirmedCandidate);
+    }
+  }, [
+    readOnly,
+    confirmation?.place_name,
+    confirmation?.latitude,
+    confirmation?.longitude,
+    recommendations,
+  ]);
+
   useEffect(() => {
     if (!meetingId || !token) return;
 
@@ -101,6 +172,35 @@ export default function HalfwayPage({ members = [] }) {
     return () => controller.abort();
   }, [meetingId, token, loadLocations]);
 
+  useEffect(() => {
+    if (!meetingId || !token) return;
+
+    const controller = new AbortController();
+
+    setLoadingSavedRecommendations(true);
+    setRecommendationError("");
+
+    loadSavedRecommendations(controller.signal)
+      .catch((error) => {
+        if (!controller.signal.aborted) {
+          setRecommendationError(error.message);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoadingSavedRecommendations(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [meetingId, token, loadSavedRecommendations]);
+
+  useEffect(() => {
+    if (!meetingId || !token) return;
+
+    setPlace(selectedRecommendation?.place_name ?? "");
+  }, [meetingId, token, selectedRecommendation, setPlace]);
+
   const searchPlaces = useCallback(
     (query, signal) =>
       meetingRequest(
@@ -112,11 +212,14 @@ export default function HalfwayPage({ members = [] }) {
 
 
   async function selectDeparture(result) {
+    if (readOnly) return;
     if (
       !meetingId ||
       !token ||
       savingDeparture ||
-      loadingRecommendations
+      loadingRecommendations ||
+      loadingSavedRecommendations ||
+      loadingLocations
     ) return;
 
     setSavingDeparture(true);
@@ -143,6 +246,7 @@ export default function HalfwayPage({ members = [] }) {
       setPlace("");
 
       await loadLocations();
+      await loadSavedRecommendations();
 
       notify("출발지가 저장되었어요.");
     } catch (error) {
@@ -154,13 +258,45 @@ export default function HalfwayPage({ members = [] }) {
   }
 
 
+  async function refreshHalfway() {
+    if (
+      loadingLocations ||
+      loadingRecommendations ||
+      loadingSavedRecommendations ||
+      savingDeparture
+    ) return;
+
+    setLoadingLocations(true);
+    setLoadingSavedRecommendations(true);
+    setLocationError("");
+    setRecommendationError("");
+
+    try {
+      await loadLocations();
+      await loadSavedRecommendations();
+    } catch (error) {
+      setLocationError(error.message);
+    } finally {
+      setLoadingLocations(false);
+      setLoadingSavedRecommendations(false);
+    }
+  }
+
   async function requestRecommendations() {
+    if (readOnly) return;
     if (!meetingSession) {
       notify("예시 출발지를 기준으로 추천 장소를 표시했어요.");
       return;
     }
 
-    if (!meetingId || !token || loadingRecommendations) return;
+    if (
+      !meetingId ||
+      !token ||
+      loadingRecommendations ||
+      loadingSavedRecommendations ||
+      loadingLocations ||
+      savingDeparture
+    ) return;
 
     if (!allSubmitted) {
       notify("모든 참여자가 출발지를 등록해야 해요.");
@@ -274,10 +410,12 @@ export default function HalfwayPage({ members = [] }) {
                 searchPlaces={searchPlaces}
                 onSelect={selectDeparture}
                 disabled={
+                  readOnly ||
                   !token ||
                   savingDeparture ||
                   loadingLocations ||
-                  loadingRecommendations
+                  loadingRecommendations ||
+                  loadingSavedRecommendations
                 }
               />
 
@@ -310,35 +448,23 @@ export default function HalfwayPage({ members = [] }) {
                 출발지 등록 {submittedCount}/{memberCount}명
               </p>
 
+
               <Button
                 className="button secondary"
+                onClick={refreshHalfway}
                 disabled={
                   loadingLocations ||
-                  savingDeparture ||
-                  loadingRecommendations
+                  loadingRecommendations ||
+                  loadingSavedRecommendations ||
+                  savingDeparture
                 }
-                onClick={async () => {
-                  setLoadingLocations(true);
-                  setLocationError("");
-
-                  try {
-                    await loadLocations();
-
-                    setRecommendations([]);
-                    setSelectedRecommendation(null);
-                    setRecommendationError("");
-                    setHasRequested(false);
-                    setPlace("");
-                  } catch (error) {
-                    setLocationError(error.message);
-                  } finally {
-                    setLoadingLocations(false);
-                  }
-                }}
               >
-                출발지 현황 새로고침
+                {loadingLocations || loadingSavedRecommendations
+                  ? "출발지 현황 확인 중..."
+                  : "출발지 현황 새로고침"}
               </Button>
-              
+
+
               {loadingLocations && (
                 <p>출발지를 불러오는 중이에요.</p>
               )}
@@ -374,21 +500,25 @@ export default function HalfwayPage({ members = [] }) {
             className="button primary"
             onClick={requestRecommendations}
             disabled={
+              readOnly ||
               Boolean(meetingSession) &&
               (
                 !token ||
                 !allSubmitted ||
                 loadingLocations ||
                 savingDeparture ||
-                loadingRecommendations
+                loadingRecommendations ||
+                loadingSavedRecommendations
               )
             }
           >
             <Icon name="spark" size={16} />
 
-            {loadingRecommendations
-              ? "만남 장소를 분석하고 있어요..."
-              : "만남 장소 추천받기"}
+            {readOnly
+              ? "만남 장소 확정 완료"
+              : loadingRecommendations
+                ? "만남 장소를 분석하고 있어요..."
+                : "만남 장소 추천받기"}
           </Button>
 
           {meetingSession && !allSubmitted && !loadingLocations && (
@@ -456,29 +586,84 @@ export default function HalfwayPage({ members = [] }) {
 
       {meetingSession && (
         <>
+
           {loadingRecommendations && (
-            <div className="panel" role="status">
-              <h3>모두에게 공평한 장소를 찾고 있어요.</h3>
-              <p>
-                참여자별 대중교통 이동 시간을 비교하고
-                AI 추천 이유를 생성하고 있어요.
-              </p>
+            <div className="halfway-guide" role="status">
+              <span className="halfway-guide-icon halfway-guide-loading">
+                <Icon name="spark" size={25} />
+              </span>
+
+              <div className="halfway-guide-content">
+                <span className="halfway-guide-label">
+                  HALFWAY · AI RECOMMENDATION
+                </span>
+
+                <h3>모두에게 공평한 장소를 찾고 있어요.</h3>
+
+                <p>
+                  참여자별 대중교통 이동 시간을 비교하고
+                  AI 추천 이유를 생성하고 있어요.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {loadingSavedRecommendations && !loadingRecommendations && (
+            <div className="halfway-guide" role="status">
+              <span className="halfway-guide-icon halfway-guide-loading">
+                <Icon name="pin" size={25} />
+              </span>
+
+              <div className="halfway-guide-content">
+                <span className="halfway-guide-label">
+                  HALFWAY · SAVED RESULTS
+                </span>
+
+                <h3>우리의 만남 장소를 불러오고 있어요.</h3>
+
+                <p>
+                  이전에 추천받은 장소가 있는지 확인하고 있어요.
+                </p>
+              </div>
             </div>
           )}
 
           {!loadingRecommendations &&
+            !loadingSavedRecommendations &&
             !hasRequested &&
             !recommendationError && (
-              <div className="panel">
-                <p>
-                  출발지를 모두 등록하고 만남 장소 추천받기
-                  버튼을 눌러 주세요.
-                </p>
+              <div className="halfway-guide">
+                <span className="halfway-guide-icon">
+                  <Icon
+                    name={allSubmitted ? "spark" : "pin"}
+                    size={25}
+                  />
+                </span>
+
+                <div className="halfway-guide-content">
+                  <span className="halfway-guide-label">
+                    HALFWAY · MEET IN THE MIDDLE
+                  </span>
+
+                  <h3>
+                    {allSubmitted
+                      ? "모든 출발지가 모였어요!"
+                      : "친구들의 출발지를 기다리고 있어요."}
+                  </h3>
+
+                  <p>
+                    {allSubmitted
+                      ? "만남 장소 추천받기 버튼을 눌러 우리 모두에게 공평한 장소를 찾아보세요."
+                      : "모든 친구가 출발지를 등록하면 공평한 만남 장소를 추천해 드려요."}
+                  </p>
+                </div>
               </div>
             )}
 
+
           {hasRequested &&
             !loadingRecommendations &&
+            !loadingSavedRecommendations &&
             recommendations.length === 0 && (
               <div className="panel">
                 <h3>추천 장소를 찾지 못했어요.</h3>
@@ -489,85 +674,107 @@ export default function HalfwayPage({ members = [] }) {
             )}
 
           <div className="places-grid">
-            {recommendations.map((candidate) => {
-              const isSelected =
-                selectedRecommendation?.rank === candidate.rank;
+            {!loadingSavedRecommendations &&
+              recommendations.map((candidate) => {
+                const isSelected =
+                  selectedRecommendation?.rank === candidate.rank;
+                const isConfirmedPlace =
+                  readOnly &&
+                  Boolean(confirmation) &&
+                  candidate.place_name === confirmation.place_name &&
+                  Math.abs(
+                    Number(candidate.latitude) -
+                    Number(confirmation.latitude)
+                  ) < 0.000001 &&
+                  Math.abs(
+                    Number(candidate.longitude) -
+                    Number(confirmation.longitude)
+                  ) < 0.000001;
+                return (
+                  <button
+                    type="button"
+                    className={`panel place-option ${isSelected ? "selected-place" : ""
+                      }`}
+                    key={candidate.rank}
+                    onClick={() => selectRecommendation(candidate)}
+                  >
+                    <span
+                      className={`small-tag ${isConfirmedPlace ? "confirmed-place-tag" : ""
+                        }`}
+                    >
+                      {isConfirmedPlace
+                        ? "최종 확정 장소"
+                        : candidate.rank === 1
+                          ? "가장 공평해요"
+                          : `추천 ${candidate.rank}위`}
+                    </span>
 
-              return (
-                <button
-                  type="button"
-                  className={`panel place-option ${isSelected ? "selected-place" : ""
-                    }`}
-                  key={candidate.rank}
-                  onClick={() => selectRecommendation(candidate)}
-                >
-                  <span className="small-tag">
-                    {candidate.rank === 1
-                      ? "가장 공평해요"
-                      : `추천 ${candidate.rank}위`}
-                  </span>
+                    <h3>
+                      {candidate.place_name}
+                      <Icon name="pin" size={19} />
+                    </h3>
 
-                  <h3>
-                    {candidate.place_name}
-                    <Icon name="pin" size={19} />
-                  </h3>
+                    <p>{candidate.address}</p>
 
-                  <p>{candidate.address}</p>
+                    <p>
+                      평균 {candidate.average_minutes}분 ·
+                      최대 이동 시간 {candidate.max_minutes}분
+                    </p>
 
-                  <p>
-                    평균 {candidate.average_minutes}분 ·
-                    최대 이동 시간 {candidate.max_minutes}분
-                  </p>
+                    <div className="travel-bars">
+                      {candidate.travel_times.map((person) => (
+                        <div key={person.member_id}>
+                          <span>{person.nickname}</span>
 
-                  <div className="travel-bars">
-                    {candidate.travel_times.map((person) => (
-                      <div key={person.member_id}>
-                        <span>{person.nickname}</span>
+                          <i
+                            style={{
+                              width: `${(person.minutes /
+                                Math.max(candidate.max_minutes, 1)) *
+                                100
+                                }%`,
+                            }}
+                          />
 
-                        <i
-                          style={{
-                            width: `${(person.minutes /
-                              Math.max(candidate.max_minutes, 1)) *
-                              100
-                              }%`,
-                          }}
-                        />
+                          <small>{person.minutes}분</small>
+                        </div>
+                      ))}
+                    </div>
 
-                        <small>{person.minutes}분</small>
-                      </div>
-                    ))}
-                  </div>
+                    <span className="feature-link">
+                      {readOnly
+                        ? isSelected
+                          ? "현재 확인 중인 장소"
+                          : "장소 정보 확인하기"
+                        : isSelected
+                          ? "선택된 만남 장소"
+                          : "이 장소 선택하기"}
 
-                  <span className="feature-link">
-                    {isSelected
-                      ? "선택된 만남 장소"
-                      : "이 장소 선택하기"}
-
-                    <Icon
-                      name={isSelected ? "check" : "arrow"}
-                      size={15}
-                    />
-                  </span>
-                </button>
-              );
-            })}
+                      <Icon
+                        name={isSelected ? "check" : "arrow"}
+                        size={15}
+                      />
+                    </span>
+                  </button>
+                );
+              })}
           </div>
 
-          {selectedRecommendation && (
-            <div className="insight">
-              <Icon name="spark" />
-              <p>
-                <b>
-                  왜 {selectedRecommendation.place_name}인가요?
-                </b>{" "}
-                {selectedRecommendation.ai_reason ??
-                  `평균 이동 시간은 ${selectedRecommendation.average_minutes
-                  }분이며, 참여자 간 이동 시간 차이는 ${selectedRecommendation.max_minutes -
-                  selectedRecommendation.min_minutes
-                  }분이에요.`}
-              </p>
-            </div>
-          )}
+          {selectedRecommendation &&
+            !loadingSavedRecommendations && (
+              <div className="insight">
+                <Icon name="spark" />
+                <p>
+                  <b>
+                    왜 {selectedRecommendation.place_name}인가요?
+                  </b>{" "}
+                  {selectedRecommendation.ai_reason ??
+                    `평균 이동 시간은 ${selectedRecommendation.average_minutes
+                    }분이며, 참여자 간 이동 시간 차이는 ${selectedRecommendation.max_minutes -
+                    selectedRecommendation.min_minutes
+                    }분이에요.`}
+                </p>
+              </div>
+            )}
         </>
       )}
 

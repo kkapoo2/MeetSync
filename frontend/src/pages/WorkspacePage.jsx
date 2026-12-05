@@ -9,6 +9,7 @@ import WhenWePage from "./WhenWePage.jsx";
 import HalfwayPage from "./HalfwayPage.jsx";
 import PickTogetherPage from "./PickTogetherPage.jsx";
 import { meetingRequest } from "../utils/meetingApi.js";
+import ConfirmedNotice from "../components/common/ConfirmedNotice.jsx";
 
 export default function WorkspacePage() {
   const {
@@ -180,10 +181,35 @@ export default function WorkspacePage() {
         ))}
       </div>
 
-      {activeTab === 0 && <DashboardPage dashboard={currentDashboard} />}
-      {activeTab === 1 && <WhenWePage />}
-      {activeTab === 2 && <HalfwayPage members={members} />}
-      {activeTab === 3 && <PickTogetherPage />}
+      {currentDashboard?.is_confirmed === true &&
+        activeTab !== 0 && (
+          <ConfirmedNotice />
+        )}
+
+      {activeTab === 0 && (
+        <DashboardPage dashboard={currentDashboard} />
+      )}
+
+      {activeTab === 1 && (
+        <WhenWePage
+          readOnly={currentDashboard?.is_confirmed === true}
+        />
+      )}
+
+      {activeTab === 2 && (
+        <HalfwayPage
+          members={members}
+          readOnly={currentDashboard?.is_confirmed === true}
+          confirmation={currentDashboard?.confirmation ?? null}
+        />
+      )}
+
+      {activeTab === 3 && (
+        <PickTogetherPage
+          readOnly={currentDashboard?.is_confirmed === true}
+        />
+      )}
+
     </main>
   );
 }

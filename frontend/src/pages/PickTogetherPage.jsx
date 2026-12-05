@@ -15,12 +15,24 @@ const demoOptions = categories.flatMap(({ id, names }) =>
   names.map((name, index) => ({ id: name, name, category: id, count: 3 - index })),
 );
 
-export default function PickTogetherPage() {
+
+export default function PickTogetherPage({
+  readOnly = false,
+}) {
   const { meetingSession, ...meeting } = useMeeting();
-  return <VotePage key={meetingSession?.id ?? "demo"} session={meetingSession} meeting={meeting} />;
+
+  return (
+    <VotePage
+      key={meetingSession?.id ?? "demo"}
+      session={meetingSession}
+      meeting={meeting}
+      readOnly={readOnly}
+    />
+  );
 }
 
-function VotePage({ session, meeting }) {
+
+function VotePage({ session, meeting, readOnly = false, }) {
   const { setTab, votes, setVotes, notify } = meeting;
   const [choices, setChoices] = useState(null);
   const [totals, setTotals] = useState(null);
@@ -112,6 +124,7 @@ function VotePage({ session, meeting }) {
   }
 
   async function submitVote() {
+    if (readOnly) return;
     if (!canVote || !selected.length || saving) return;
     if (session) {
       setSaving(true);
@@ -240,7 +253,7 @@ function VotePage({ session, meeting }) {
                   type="button"
                   key={option.id}
                   aria-pressed={checked}
-                  disabled={!canVote || saving}
+                  disabled={readOnly || !canVote || saving}
                   className={`taste-option ${checked ? "voted" : ""}`}
                   onClick={() =>
                     toggleSelection((current) =>
@@ -366,7 +379,12 @@ function VotePage({ session, meeting }) {
         </p>
         <Button
           className="button primary"
-          disabled={!canVote || !selected.length || saving}
+          disabled={
+            readOnly ||
+            !canVote ||
+            !selected.length ||
+            saving
+          }
           onClick={submitVote}
         >
           {saving ? "저장 중…" : "투표 완료하기"} <Icon name="check" size={17} />

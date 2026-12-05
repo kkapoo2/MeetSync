@@ -1,0 +1,452 @@
+/* 모달 배경 */
+.confirmation-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(43, 37, 57, 0.35);
+  backdrop-filter: blur(5px);
+  animation: confirmation-fade-in 0.2s ease;
+}
+
+/* 모달 컨테이너 */
+.confirmation-modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 620px;
+  max-height: 90dvh;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #eae4f0;
+  border-radius: 20px;
+  box-shadow: 0 20px 70px rgba(64, 48, 89, 0.16);
+  animation: confirmation-slide-in 0.25s ease;
+}
+
+/* 헤더 */
+.confirmation-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 28px;
+  border-bottom: 1px solid #eeeaf3;
+}
+
+.confirmation-header-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
+  background: #eee7fa;
+  color: #9670dc;
+}
+
+.confirmation-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.confirmation-eyebrow {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  color: #a18bc4;
+}
+
+.confirmation-heading h2 {
+  margin: 0 0 6px;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  color: #343044;
+}
+
+.confirmation-heading p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #a09aaa;
+}
+
+
+/* 닫기 버튼 */
+.confirmation-close {
+  position: relative;
+  align-self: flex-start;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #aaa1b5;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.confirmation-close::before,
+.confirmation-close::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.confirmation-close::before {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.confirmation-close::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.confirmation-close:hover {
+  background: #f4f0f8;
+  color: #9670dc;
+}
+
+
+/* 모달 본문 */
+.confirmation-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+  padding: 24px 28px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* 기능별 선택 영역 */
+.confirmation-section {
+  padding: 19px;
+  border: 1px solid var(--section-border);
+  border-radius: 13px;
+  background: var(--section-background);
+}
+
+.confirmation-section.whenwe {
+  --section-background: #fcfaff;
+  --section-border: #eae3f5;
+  --section-accent: #9670dc;
+  --section-icon: #eee7fa;
+}
+
+.confirmation-section.halfway {
+  --section-background: #f9faff;
+  --section-border: #e3e9f5;
+  --section-accent: #8298c9;
+  --section-icon: #e5ebf9;
+}
+
+.confirmation-section.picktogether {
+  --section-background: #fffcfa;
+  --section-border: #eee4df;
+  --section-accent: #d3a285;
+  --section-icon: #f9ece3;
+}
+
+.confirmation-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.confirmation-feature-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--section-icon);
+  color: var(--section-accent);
+}
+
+.confirmation-section-heading h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #414052;
+}
+
+.confirmation-section-heading p {
+  margin: 0;
+  font-size: 12px;
+  color: #a09aaa;
+}
+
+/* 임시 데이터 영역 */
+.confirmation-placeholder {
+  padding: 17px 14px;
+  border: 1px dashed var(--section-border);
+  border-radius: 9px;
+  background: #ffffff;
+  color: #aaa3b3;
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* 확정 안내 */
+.confirmation-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #f6f3fa;
+  color: #a18dbb;
+}
+
+.confirmation-notice svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.confirmation-notice p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.8;
+  color: #93869f;
+}
+
+/* 하단 버튼 */
+.confirmation-footer {
+  display: flex;
+  gap: 12px;
+  padding: 20px 28px;
+  border-top: 1px solid #eeeaf3;
+  background: #ffffff;
+}
+
+.confirmation-footer .button.secondary {
+  flex: 1;
+}
+
+.confirmation-footer .button.primary {
+  flex: 2;
+}
+
+/* 등장 애니메이션 */
+@keyframes confirmation-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes confirmation-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 모바일 대응 */
+@media (max-width: 600px) {
+  .confirmation-overlay {
+    padding: 14px;
+  }
+
+  .confirmation-modal {
+    max-height: 94dvh;
+    border-radius: 16px;
+  }
+
+  .confirmation-header {
+    gap: 12px;
+    padding: 20px;
+  }
+
+  .confirmation-header-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .confirmation-heading h2 {
+    font-size: 19px;
+  }
+
+  .confirmation-body {
+    padding: 18px;
+    gap: 14px;
+  }
+
+  .confirmation-section {
+    padding: 15px;
+  }
+
+  .confirmation-footer {
+    padding: 16px 18px;
+    gap: 8px;
+  }
+
+  .confirmation-footer .button {
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .confirmation-overlay,
+  .confirmation-modal {
+    animation: none;
+  }
+}
+
+
+/* 추천 후보 목록 */
+.confirmation-options {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+/* 개별 선택 후보 */
+.confirmation-option {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 14px;
+  border: 1px solid var(--section-border);
+  border-radius: 10px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.confirmation-option:hover {
+  border-color: var(--section-accent);
+}
+
+.confirmation-option.selected {
+  border-color: var(--section-accent);
+  background: var(--section-icon);
+}
+
+.confirmation-option input[type="radio"] {
+  appearance: auto;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--section-accent);
+  cursor: pointer;
+}
+
+.confirmation-option-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.confirmation-option-content strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: #514b60;
+}
+
+.confirmation-option-content small {
+  font-size: 11px;
+  color: #9891a4;
+}
+
+.confirmation-recommend-tag {
+  flex-shrink: 0;
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: #ffffff;
+  color: var(--section-accent);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* 음식 및 활동 선택 */
+.confirmation-taste-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.confirmation-taste-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.confirmation-taste-group label {
+  font-size: 12px;
+  color: #9e8a7e;
+}
+
+.confirmation-taste-group select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #eaded6;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #62554e;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.confirmation-taste-group select:focus {
+  outline: 2px solid #d3a285;
+  outline-offset: 1px;
+}
+
+.confirmation-error {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #f0d6db;
+  border-radius: 9px;
+  background: #fff5f6;
+  color: #c97886;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .confirmation-taste-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .confirmation-option {
+    padding: 12px 10px;
+    gap: 8px;
+  }
+
+  .confirmation-option-content strong {
+    font-size: 12px;
+  }
+}
