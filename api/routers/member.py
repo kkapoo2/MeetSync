@@ -12,7 +12,7 @@ from api.models.member import Member
 
 from api.cruds import meeting as meeting_crud
 from api.cruds import member as member_crud
-
+from api.cruds.confirmation import get_meeting_for_update
 from api.schemas.member import (
     MemberJoin,
     MemberResponse,
@@ -48,6 +48,16 @@ async def join_meeting(
             detail="유효하지 않은 초대 코드입니다.",
         )
 
+    meeting = await get_meeting_for_update(
+        db,
+        meeting.id,
+    )
+
+    if meeting is None:
+        raise HTTPException(
+            status_code=404,
+            detail="존재하지 않는 모임입니다.",
+        )
     if meeting.status != "active":
         raise HTTPException(
             status_code=409,

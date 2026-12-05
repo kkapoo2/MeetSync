@@ -9,10 +9,21 @@ import WhenWePage from "./WhenWePage.jsx";
 import HalfwayPage from "./HalfwayPage.jsx";
 import PickTogetherPage from "./PickTogetherPage.jsx";
 import { meetingRequest } from "../utils/meetingApi.js";
+import ConfirmedNotice from "../components/common/ConfirmedNotice.jsx";
 
 export default function WorkspacePage() {
-  const { meetingSession, setView, group, tab, setTab, copy, enabledFeatures } =
-    useMeeting();
+  const {
+    meetingSession,
+    setMeetingSession,
+    setView,
+    setCode,
+    group,
+    tab,
+    setTab,
+    copy,
+    enabledFeatures,
+    notify,
+  } = useMeeting();
 
   const [dashboard, setDashboard] = useState(null);
   const [error, setError] = useState("");
@@ -20,44 +31,67 @@ export default function WorkspacePage() {
   const token = meetingSession?.token;
 
   useEffect(() => {
-  setDashboard(null);
-  setError("");
-  if (!meetingId || !token) return;
+    setDashboard(null);
+    setError("");
+    if (!meetingId || !token) return;
 
-  const controller = new AbortController();
-  let refreshTimer;
+    const controller = new AbortController();
+    let refreshTimer;
 
-  async function refreshDashboard() {
-    try {
-      const data = await meetingRequest(`/meetings/${meetingId}/dashboard`, {
-        token,
-        signal: controller.signal,
-      });
+    async function refreshDashboard() {
+      try {
+        const data = await meetingRequest(`/meetings/${meetingId}/dashboard`, {
+          token,
+          signal: controller.signal,
+        });
 
-      if (!controller.signal.aborted) {
-        setDashboard(data);
-        setError("");
-      }
-    } catch {
-      if (!controller.signal.aborted) {
+        if (!controller.signal.aborted) {
+          setDashboard(data);
+          setError("");
+        }
+      } catch (error) {
+        if (controller.signal.aborted) return;
+
+        if ([401, 403, 404].includes(error.status)) {
+          controller.abort();
+
+          const url = new URL(window.location.href);
+          url.searchParams.delete("invite");
+
+          window.history.replaceState(
+            window.history.state,
+            "",
+            url
+          );
+
+          setMeetingSession(null);
+          setCode("");
+          setView("landing");
+
+          notify("유효하지 않은 모임이에요. 다시 참여해 주세요.");
+          return;
+        }
+
         setError("참가자 정보를 불러오지 못했어요.");
-      }
-    } finally {
-      if (!controller.signal.aborted) {
-        refreshTimer = window.setTimeout(refreshDashboard, 5000);
+      } finally {
+        if (!controller.signal.aborted) {
+          refreshTimer = window.setTimeout(refreshDashboard, 5000);
+        }
       }
     }
-  }
 
-  refreshDashboard();
+    refreshDashboard();
 
-  return () => {
-    window.clearTimeout(refreshTimer);
-    controller.abort();
-  };
-}, [meetingId, token]);
+    return () => {
+      window.clearTimeout(refreshTimer);
+      controller.abort();
+    };
+  }, [meetingId, token]);
 
-  const currentDashboard = dashboard?.meeting.id === meetingId ? dashboard : null;
+  const currentDashboard =
+    dashboard?.meeting?.id === meetingId
+      ? dashboard
+      : null;
 
   const members = (currentDashboard?.members ?? []).map((member, index) => ({
     ...member,
@@ -68,17 +102,19 @@ export default function WorkspacePage() {
   const inviteCode =
     currentDashboard?.meeting.invite_code ?? meetingSession?.inviteCode;
   useEffect(() => {
-  if (!meetingId || !inviteCode) return;
+    if (!meetingId || !inviteCode) return;
 
-  const url = new URL(window.location.href);
-  if (url.searchParams.get("invite") === inviteCode) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("invite") === inviteCode) return;
 
-  url.searchParams.set("invite", inviteCode);
-  window.history.replaceState(window.history.state, "", url);
-}, [meetingId, inviteCode]);
+    url.searchParams.set("invite", inviteCode);
+    window.history.replaceState(window.history.state, "", url);
+  }, [meetingId, inviteCode]);
 
   const activeTab =
     tab === 0 || enabledFeatures.some((feature) => feature.id === tab) ? tab : 0;
+  const isWorkspaceLoading =
+    Boolean(meetingSession) && !currentDashboard;
 
   return (
     <main className="workspace section-shell">
@@ -150,10 +186,69 @@ export default function WorkspacePage() {
         ))}
       </div>
 
-      {activeTab === 0 && <DashboardPage />}
-      {activeTab === 1 && <WhenWePage />}
-      {activeTab === 2 && <HalfwayPage members={members} />}
-      {activeTab === 3 && <PickTogetherPage />}
+      {isWorkspaceLoading ? (
+        <div
+          className="workspace-loading"
+          role={error ? "alert" : "status"}
+        >
+          <div className="workspace-loading-icon">
+            <Icon name="calendar" size={28} />
+          </div>
+
+          <h3>
+            {error
+              ? "모임 정보를 불러오지 못했어요."
+              : "우리의 모임을 준비하고 있어요."}
+          </h3>
+
+          <p>
+            {error
+              ? "잠시 후 자동으로 다시 연결할게요."
+              : "잠시만 기다려 주세요!"}
+          </p>
+        </div>
+      ) : (
+        <>
+          {currentDashboard?.is_confirmed === true &&
+            activeTab !== 0 && (
+              <ConfirmedNotice />
+            )}
+
+          {activeTab === 0 && (
+            <DashboardPage
+              dashboard={currentDashboard}
+            />
+          )}
+
+          {activeTab === 1 && (
+            <WhenWePage
+              readOnly={
+                currentDashboard?.is_confirmed === true
+              }
+            />
+          )}
+
+          {activeTab === 2 && (
+            <HalfwayPage
+              members={members}
+              readOnly={
+                currentDashboard?.is_confirmed === true
+              }
+              confirmation={
+                currentDashboard?.confirmation ?? null
+              }
+            />
+          )}
+
+          {activeTab === 3 && (
+            <PickTogetherPage
+              readOnly={
+                currentDashboard?.is_confirmed === true
+              }
+            />
+          )}
+        </>
+      )}
     </main>
   );
 }

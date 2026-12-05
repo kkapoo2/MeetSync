@@ -10,26 +10,111 @@ import {
   SCHEDULE_TIMES,
 } from "../utils/schedule.js";
 const MeetingContext = createContext(null);
-// In-memory UI state only: no API calls, persistence, or cross-user synchronization.
+
+const SESSION_KEY = "meetsync-session";
+
+function restoreSession() {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+
+    if (!raw) return null;
+
+    const saved = JSON.parse(raw);
+
+    if (!saved?.meetingSession?.id ||
+      !saved?.meetingSession?.token) {
+      return null;
+    }
+
+    const invite = new URLSearchParams(
+      window.location.search
+    ).get("invite");
+
+    if (
+      invite &&
+      invite.toUpperCase() !==
+      saved.meetingSession.inviteCode
+    ) {
+      localStorage.removeItem(SESSION_KEY);
+      return null;
+    }
+
+    return saved;
+  } catch {
+    return null;
+  }
+}
+//Shared meeting UI state with localStorage persistence.
 export function MeetingProvider({ children }) {
-  const [meetingSession, setMeetingSession] = useState(null);
+  const [restored] = useState(restoreSession);
+
+  const [meetingSession, setMeetingSession] = useState(
+    restored?.meetingSession ?? null
+  );
 
   const [view, setView] = useState(() =>
-    new URLSearchParams(window.location.search).has("invite") ? "start" : "landing",
+    restored?.view ??
+    (
+      new URLSearchParams(window.location.search).has("invite")
+        ? "start"
+        : "landing"
+    )
   );
   const [modal, setModal] = useState(null);
-  const [nickname, setNickname] = useState("");
+  const [nickname, setNickname] = useState(
+    restored?.nickname ?? ""
+  );
   const [startMode, setStartMode] = useState(() =>
     new URLSearchParams(window.location.search).has("invite") ? "join" : "create",
   );
-  const [group, setGroup] = useState("오랜만에 우리 만나요");
+  const [group, setGroup] = useState(
+    restored?.group ?? "오랜만에 우리 만나요"
+  );
   const [code, setCode] = useState(() =>
-    (new URLSearchParams(window.location.search).get("invite") || "").slice(0, 8).toUpperCase(),
+    restored?.meetingSession?.inviteCode ??
+    (
+      new URLSearchParams(window.location.search)
+        .get("invite") || ""
+    ).slice(0, 8).toUpperCase()
   );
-  const [tab, setTab] = useState(0);
-  const [enabledFeatureIds, setEnabledFeatureIds] = useState(() =>
-    features.map((feature) => feature.id),
+  const [tab, setTab] = useState(
+    restored?.tab ?? 0
   );
+  const [enabledFeatureIds, setEnabledFeatureIds] =
+    useState(() =>
+      restored?.enabledFeatureIds ??
+      features.map((feature) => feature.id)
+    );
+  useEffect(() => {
+    try {
+      if (!meetingSession?.id || !meetingSession?.token) {
+        localStorage.removeItem(SESSION_KEY);
+        return;
+      }
+
+      localStorage.setItem(
+        SESSION_KEY,
+        JSON.stringify({
+          meetingSession,
+          nickname,
+          group,
+          view: view === "start" ? "dashboard" : view,
+          tab,
+          enabledFeatureIds,
+        })
+      );
+    } catch (error) {
+      console.warn("모임 세션을 저장하지 못했습니다.");
+    }
+  }, [
+    meetingSession,
+    nickname,
+    group,
+    view,
+    tab,
+    enabledFeatureIds,
+  ]);
+
   const enabledFeatures = features.filter((feature) => enabledFeatureIds.includes(feature.id));
   const [toast, setToast] = useState("");
   const [votes, setVotes] = useState([]);
@@ -95,13 +180,17 @@ export function MeetingProvider({ children }) {
     setView("start");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+  const inviteCode = meetingSession?.inviteCode ?? "MEET24";
+  const inviteUrl =
+    `${window.location.origin}${window.location.pathname}?invite=` +
+    encodeURIComponent(inviteCode);
+
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(
-        `${window.location.origin}${window.location.pathname}?invite=${meetingSession?.inviteCode ?? "MEET24"}`,      );
+      await navigator.clipboard.writeText(inviteUrl);
       notify("초대 링크를 복사했어요. 친구에게 공유해 보세요!");
     } catch {
-      notify("초대 코드 MEET24를 친구에게 공유해 주세요.");
+      notify(`초대 코드 ${inviteCode}를 친구에게 공유해 주세요.`);
     }
   };
   return (
@@ -147,6 +236,7 @@ export function MeetingProvider({ children }) {
         notify,
         openDemo,
         copy,
+        inviteUrl,
         meetingSession,
         setMeetingSession,
       }}

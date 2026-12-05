@@ -17,13 +17,41 @@ import {
   SCHEDULE_TIMES,
 } from "../utils/schedule.js";
 
-export default function WhenWePage() {
+export default function WhenWePage({ readOnly = false }) {
   const { meetingSession } = useMeeting();
 
   return meetingSession ? (
-    <ConnectedWhenWePage key={meetingSession.id} session={meetingSession} />
+    <ConnectedWhenWePage
+      key={meetingSession.id}
+      session={meetingSession}
+      readOnly={readOnly}
+    />
   ) : (
     <DemoWhenWePage />
+  );
+}
+
+function ScheduleWeekHeading({ dates, selectedDate }) {
+  return (
+    <>
+      <div className="schedule-week-heading">
+        <h3>선택한 7일 시간표</h3>
+        <span>
+          {formatShortDate(dates[0])} – {formatShortDate(dates.at(-1))}
+        </span>
+      </div>
+
+      <div className="calendar-dates" style={{ "--heatmap-days": dates.length }}>
+        {dates.map((date) => (
+          <span
+            key={date}
+            className={date === selectedDate ? "selected-date" : ""}
+          >
+            {Number(date.slice(-2))} {getDayLabel(date)}
+          </span>
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -65,32 +93,48 @@ function DemoWhenWePage() {
             selectedDate={activeScheduleDate}
             onSelect={setActiveScheduleDate}
           />
-          <div className="schedule-week-heading">
-            <h3>선택한 7일 시간표</h3>
-            <span>
-              {formatShortDate(scheduleDates[0])} – {formatShortDate(scheduleDates.at(-1))}
-            </span>
-          </div>
-          <div className="calendar-dates">
-            {scheduleDates.map((date) => (
-              <span
-                className={date === activeScheduleDate ? "selected-date" : ""}
-                key={date}
-              >
-                {Number(date.slice(-2))} {getDayLabel(date)}
-              </span>
-            ))}
-          </div>
-          <MiniHeatmap
-            interactive={editingSchedule}
-            showCounts
-            showSelection={editingSchedule}
-            counts={availabilityCounts}
+
+          <ScheduleWeekHeading
             dates={scheduleDates}
-            selectedSlots={selectedSlots}
-            onSelectionChange={setSelectedSlots}
-            getSlotId={(row, column) => getScheduleSlotId(row, scheduleDates[column])}
+            selectedDate={activeScheduleDate}
           />
+
+
+          <div
+            className={
+              editingSchedule ? "" : "schedule-selection-preview"
+            }
+          >
+            <MiniHeatmap
+              interactive={editingSchedule}
+              showCounts
+              showSelection={true}
+              previewSelection={!editingSchedule}
+              counts={availabilityCounts}
+              dates={scheduleDates}
+              selectedSlots={selectedSlots}
+              onSelectionChange={setSelectedSlots}
+              getSlotId={(row, column) =>
+                getScheduleSlotId(row, scheduleDates[column])
+              }
+            />
+          </div>
+
+          {!editingSchedule && selectedSlots.length > 0 && (
+            <div className="schedule-my-selection">
+              <span className="schedule-selection-mark">
+                <Icon name="check" size={11} />
+              </span>
+
+              <span>내가 선택한 시간</span>
+
+              <span className="schedule-selection-count">
+                {selectedSlots.length}개 시간대
+              </span>
+            </div>
+          )}
+
+
           <div className="heat-legend">
             <span>가능한 인원</span>
             <i className="heat-1" />
@@ -100,11 +144,13 @@ function DemoWhenWePage() {
             <i className="heat-5" />
             <span>5명</span>
           </div>
+
           <p className="schedule-status" aria-live="polite">
             {editingSchedule
               ? "가능한 시간을 선택해 주세요. 선택한 시간은 제출 후 합계에 반영돼요."
-              : "일정이 제출되었어요. 내 선택 표시 없이 전체 참석 인원만 보여드려요."}
+              : "일정이 제출되었어요. 보라색 테두리로 내가 선택한 시간을 확인할 수 있어요."}
           </p>
+
           <Button
             className="button primary"
             onClick={() => {
@@ -112,6 +158,7 @@ function DemoWhenWePage() {
                 editSchedule();
                 return;
               }
+
               submitSchedule();
               notify("참석 가능한 시간을 합계에 반영했어요.");
             }}
@@ -150,7 +197,10 @@ function DemoWhenWePage() {
             <h3>친구들의 일정 제출 현황</h3>
             {people.map((person, index) => (
               <div key={person.name}>
-                <span className="person-avatar" style={{ background: person.color }}>
+                <span
+                  className="person-avatar"
+                  style={{ background: person.color }}
+                >
                   {person.initials}
                 </span>
                 <span>{person.name}</span>
@@ -165,6 +215,7 @@ function DemoWhenWePage() {
     </>
   );
 }
+
 const avatarColors = ["#e9ddfa", "#fbe4cf", "#dcece6", "#f6dee8", "#dfe6fc"];
 
 function avatarColor(memberId) {
@@ -175,7 +226,7 @@ function toSlotId(slot) {
   return `${slot.slice(0, 10)}@${Number(slot.slice(11, 13))}`;
 }
 
-function ConnectedWhenWePage({ session }) {
+function ConnectedWhenWePage({ session, readOnly = false }) {
   const [startDate, setStartDate] = useState(
     () =>
       session.startDate ??
@@ -204,6 +255,7 @@ function ConnectedWhenWePage({ session }) {
     ])
       .then(([data, result]) => {
         if (controller.signal.aborted) return;
+
         setSchedule({ data, recommendation: result.recommendation });
         setSelected(data.slot_starts.map(toSlotId));
         setEditing(data.slot_starts.length === 0);
@@ -217,6 +269,7 @@ function ConnectedWhenWePage({ session }) {
 
   function changeDate(date) {
     if (saving || date === startDate) return;
+
     setSchedule(null);
     setSelected([]);
     setError("");
@@ -224,6 +277,7 @@ function ConnectedWhenWePage({ session }) {
   }
 
   async function submit() {
+    if (readOnly) return;
     if (!schedule || saving) return;
 
     if (!editing) {
@@ -286,26 +340,59 @@ function ConnectedWhenWePage({ session }) {
       </div>
 
       <div className="tool-grid">
-        <Card className="panel calendar-panel">
+        <Card
+          className="panel calendar-panel"
+          style={{ "--heatmap-days": dates.length }}
+        >
           <ScheduleCalendar selectedDate={startDate} onSelect={changeDate} />
-          <h3>선택한 7일 시간표</h3>
-          <MiniHeatmap
-            interactive={Boolean(schedule) && editing && !saving}
-            showCounts
-            showSelection={editing}
-            counts={counts}
-            dates={dates}
-            selectedSlots={selected}
-            onSelectionChange={setSelected}
-            getSlotId={(row, column) => getScheduleSlotId(row, dates[column])}
-            totalCount={participants.length}
-          />
 
-          {error && <p role="alert">{error}</p>}
+          <ScheduleWeekHeading dates={dates} selectedDate={startDate} />
+
+
+          <div className={editing ? "" : "schedule-selection-preview"}>
+            <MiniHeatmap
+              interactive={Boolean(schedule) && editing && !saving && !readOnly}
+              showCounts
+              showSelection={true}
+              previewSelection={!editing}
+              counts={counts}
+              dates={dates}
+              selectedSlots={selected}
+              onSelectionChange={(updater) => {
+                setSelected(updater);
+                setError("");
+              }}
+              getSlotId={(row, column) =>
+                getScheduleSlotId(row, dates[column])
+              }
+              totalCount={participants.length}
+            />
+          </div>
+
+          {schedule && !editing && selected.length > 0 && (
+            <div className="schedule-my-selection">
+              <span className="schedule-selection-mark">
+                <Icon name="check" size={11} />
+              </span>
+
+              <span>내가 선택한 시간</span>
+
+              <span className="schedule-selection-count">
+                {selected.length}개 시간대
+              </span>
+            </div>
+          )}
+
+
+          {error && (
+            <p className="schedule-error" role="alert">
+              {error}
+            </p>
+          )}
 
           <Button
             className="button primary"
-            disabled={!schedule || saving}
+            disabled={readOnly || !schedule || saving}
             onClick={submit}
           >
             {saving
@@ -324,6 +411,7 @@ function ConnectedWhenWePage({ session }) {
               <Icon name="spark" size={15} /> BEST TIME FOR EVERYONE
             </span>
             <h3>가장 많은 친구들이 가능한 시간</h3>
+
             {recommendation ? (
               <strong>
                 {formatShortDate(recommendation.slot_start.slice(0, 10))}{" "}
@@ -343,7 +431,11 @@ function ConnectedWhenWePage({ session }) {
                 aria-label="추천 시간 참석 가능 인원"
               >
                 {availableMembers.slice(0, 4).map((member) => (
-                  <span key={member.id} title={member.nickname} style={{ backgroundColor: avatarColor(member.id) }}>
+                  <span
+                    key={member.id}
+                    title={member.nickname}
+                    style={{ backgroundColor: avatarColor(member.id) }}
+                  >
                     {member.nickname.slice(0, 1)}
                   </span>
                 ))}
@@ -360,7 +452,10 @@ function ConnectedWhenWePage({ session }) {
             <h3>친구들의 일정 제출 현황</h3>
             {participants.map((member) => (
               <div key={member.id}>
-                <span className="person-avatar" style={{ backgroundColor: avatarColor(member.id) }}>
+                <span
+                  className="person-avatar"
+                  style={{ backgroundColor: avatarColor(member.id) }}
+                >
                   {member.nickname.slice(0, 1)}
                 </span>
                 <span>{member.nickname}</span>

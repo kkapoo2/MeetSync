@@ -1,5 +1,11 @@
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictInt,
+    field_validator,
+)
 
 #투표 카테고리
 VoteCategory = Literal["food", "activity"]
@@ -21,16 +27,32 @@ class VoteOptionsResponse(BaseModel):
 
 #투표 등록 및 수정 요청
 class VoteUpdate(BaseModel):
-    option_ids: list[int] = Field(min_length=1)
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+
+    option_ids: list[StrictInt] = Field(
+        min_length=1,
+        max_length=100,
+    )
 
     @field_validator("option_ids")
     @classmethod
-    def validate_option_ids(cls, value: list[int]) -> list[int]:
-        if any(option_id <= 0 for option_id in value):
-            raise ValueError("투표 선택지 ID는 양수여야 합니다.")
+    def validate_option_ids(
+        cls,
+        value: list[int],
+    ) -> list[int]:
 
-        if(len(value) != len(set(value))):
-            raise ValueError("동일한 선택지를 중복 선택할 수 없습니다.")
+        if any(option_id <= 0 for option_id in value):
+            raise ValueError(
+                "투표 선택지 ID는 양수여야 합니다."
+            )
+
+        if len(value) != len(set(value)):
+            raise ValueError(
+                "동일한 선택지를 중복 선택할 수 없습니다."
+            )
+
         return value
 
 #현재 참여자의 투표 정보

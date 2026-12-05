@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.cruds import availability as availability_crud
 from api.cruds import meeting as meeting_crud
+from api.cruds.confirmation import get_meeting_for_update
 from api.db import get_db
 from api.dependencies.auth import get_meeting_member
 from api.models.member import Member
@@ -28,7 +29,7 @@ async def create_availability(
     current_member: Member = Depends(get_meeting_member),
     db: AsyncSession = Depends(get_db),
 ) -> AvailabilityResponse:
-    meeting = await meeting_crud.get_meeting(db, meeting_id)
+    meeting = await get_meeting_for_update(db, meeting_id)
 
     if meeting is None:
         raise HTTPException(status_code=404, detail="모임을 찾을 수 없습니다.")

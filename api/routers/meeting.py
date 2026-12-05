@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.db import get_db
 from api.cruds import meeting as meeting_crud
+from api.cruds.confirmation import get_meeting_for_update
 from api.schemas.meeting import (
     MeetingCreate,
     MeetingResponse,
@@ -81,7 +82,9 @@ async def delete_meeting(
             detail="존재하지 않는 모임입니다.",
         )
 
-    await meeting_crud.delete_meeting(db, meeting)
+    meeting = await get_meeting_for_update(
+        db, meeting_id
+    )
 
     return Response(
         status_code=status.HTTP_204_NO_CONTENT

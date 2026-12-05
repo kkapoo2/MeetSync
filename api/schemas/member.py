@@ -1,5 +1,4 @@
-from datetime import datetime
-
+from datetime import UTC, datetime
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -10,7 +9,8 @@ from pydantic import (
 
 class MemberJoin(BaseModel):
     model_config = ConfigDict(
-        str_strip_whitespace=True
+        str_strip_whitespace=True,
+        extra="forbid",
     )
 
     invite_code: str = Field(
@@ -39,7 +39,14 @@ class MemberResponse(BaseModel):
     is_host: bool
     joined_at: datetime
 
+    @field_validator("joined_at", mode="after")
+    @classmethod
+    def attach_timezone(cls, value: datetime) -> datetime:
+        if value.tzinfo is None:
+            return value.replace(tzinfo=UTC)
 
+        return value
+    
 class MemberJoinResponse(MemberResponse):
     access_token: str
     token_type: str = "bearer"
