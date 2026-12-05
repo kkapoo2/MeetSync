@@ -20,6 +20,7 @@ from api.schemas.dashboard import (
 )
 
 from api.cruds import member as member_crud
+from api.cruds.halfway import get_valid_halfway_result
 
 #기능별 참여자 조회
 async def get_submitted_member_ids(
@@ -219,9 +220,31 @@ async def get_dashboard(
 
         if slot is not None:
             recommended_start_at = slot.replace(tzinfo=UTC)
+
+    
+    #Halfway 추천 1위 장소 조회
+    recommended_place = None
+
+    if (
+        meeting.use_halfway
+        and not is_confirmed
+        and halfway.status == "submitted"
+    ):
+        halfway_result = await get_valid_halfway_result(
+            db,
+            meeting.id,
+        )
+
+        if halfway_result and halfway_result.recommendations:
+            recommended_place = min(
+                halfway_result.recommendations,
+                key=lambda candidate: candidate.rank,
+            )
+
     return DashboardResponse(
         meeting=MeetingResponse.model_validate(meeting),
         recommended_start_at=recommended_start_at,
+        recommended_place=recommended_place,
         current_member=MemberResponse.model_validate(
             current_member
         ),

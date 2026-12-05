@@ -17,11 +17,15 @@ import {
   SCHEDULE_TIMES,
 } from "../utils/schedule.js";
 
-export default function WhenWePage() {
+export default function WhenWePage({ readOnly = false }) {
   const { meetingSession } = useMeeting();
 
   return meetingSession ? (
-    <ConnectedWhenWePage key={meetingSession.id} session={meetingSession} />
+    <ConnectedWhenWePage
+      key={meetingSession.id}
+      session={meetingSession}
+      readOnly={readOnly}
+    />
   ) : (
     <DemoWhenWePage />
   );
@@ -222,7 +226,7 @@ function toSlotId(slot) {
   return `${slot.slice(0, 10)}@${Number(slot.slice(11, 13))}`;
 }
 
-function ConnectedWhenWePage({ session }) {
+function ConnectedWhenWePage({ session, readOnly = false }) {
   const [startDate, setStartDate] = useState(
     () =>
       session.startDate ??
@@ -273,6 +277,7 @@ function ConnectedWhenWePage({ session }) {
   }
 
   async function submit() {
+    if (readOnly) return;
     if (!schedule || saving) return;
 
     if (!editing) {
@@ -346,7 +351,7 @@ function ConnectedWhenWePage({ session }) {
 
           <div className={editing ? "" : "schedule-selection-preview"}>
             <MiniHeatmap
-              interactive={Boolean(schedule) && editing && !saving}
+              interactive={Boolean(schedule) && editing && !saving && !readOnly}
               showCounts
               showSelection={true}
               previewSelection={!editing}
@@ -387,7 +392,7 @@ function ConnectedWhenWePage({ session }) {
 
           <Button
             className="button primary"
-            disabled={!schedule || saving}
+            disabled={readOnly || !schedule || saving}
             onClick={submit}
           >
             {saving

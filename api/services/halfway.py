@@ -4,7 +4,15 @@ from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.cruds.meeting import get_meeting
-from api.cruds.halfway import get_submitted_locations
+from api.cruds.halfway import (
+    get_submitted_locations,
+    get_member_locations,
+    create_input_hash,
+    get_valid_halfway_result,
+    save_halfway_result,
+)
+
+from api.cruds.confirmation import get_meeting_for_update
 
 from api.models.meeting import Meeting
 
@@ -254,6 +262,7 @@ async def validate_halfway(
     return meeting
 
 
+
 #Halfway 추천 서비스
 async def recommend_halfway(
     db: AsyncSession,
@@ -287,35 +296,145 @@ async def recommend_halfway(
             detail="모든 참여자가 출발지를 등록해야 합니다.",
         )
 
+    #5. 추천 요청 당시 출발지 상태 저장
+    input_hash = create_input_hash(locations)
+
+    #6. 유효한 기존 추천 결과 확인
+    cached_result = await get_valid_halfway_result(
+        db,
+        meeting_id,
+    )
+
+    if cached_result is not None:
+        await db.rollback()
+        return cached_result
+
     #외부 API 호출 전에 읽기 트랜잭션 종료
     await db.rollback()
 
-    #5. 출발지 중심점 계산
+    #7. 출발지 중심점 계산
     latitude, longitude = calculate_center(
         locations
     )
 
-    #6. 후보 지하철역 검색
+    #8. 후보 지하철역 검색
     candidates = await search_candidate_stations(
         latitude,
         longitude,
     )
 
-    #7. 이동 시간 계산 및 TOP 3 선정
+    #9. 이동 시간 계산 및 TOP 3 선정
     recommendations = await evaluate_candidates(
         candidates,
         locations,
     )
 
-    #8. Gemini 추천 이유 생성
+    if not recommendations:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="추천할 수 있는 만남 장소를 찾지 못했습니다.",
+        )
+
+    #10. Gemini 추천 이유 생성
     recommendations = await attach_ai_reasons(
         recommendations
     )
 
-    #9. 최종 응답 반환
-    return HalfwayRecommendationResponse(
+    #11. 추천 응답 생성
+    response = HalfwayRecommendationResponse(
         meeting_id=meeting_id,
         member_count=member_count,
         submitted_count=submitted_count,
         recommendations=recommendations,
+    )
+
+    try:
+
+        #12. 저장 전 모임 행 잠금
+        meeting = await get_meeting_for_update(
+            db,
+            meeting_id,
+        )
+
+        if meeting is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="존재하지 않는 모임입니다.",
+            )
+
+        if not meeting.use_halfway or meeting.status != "active":
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="현재 추천을 저장할 수 없는 모임입니다.",
+            )
+
+        #13. 추천 도중 출발지가 변경되었는지 확인
+        current_members = await get_member_locations(
+            db,
+            meeting_id,
+        )
+
+        current_hash = create_input_hash(
+            current_members
+        )
+
+        if current_hash != input_hash:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="참여자 또는 출발지가 변경되었습니다. 다시 추천받아 주세요.",
+            )
+
+        #14. 다른 요청이 먼저 저장했는지 확인
+        cached_result = await get_valid_halfway_result(
+            db,
+            meeting_id,
+        )
+
+        if cached_result is not None:
+            await db.rollback()
+            return cached_result
+
+        #15. 추천 결과 DB 저장
+        await save_halfway_result(
+            db,
+            meeting_id,
+            input_hash,
+            response,
+        )
+
+        await db.commit()
+
+        return response
+
+    except Exception:
+        await db.rollback()
+        raise
+
+
+#저장된 Halfway 추천 결과 조회
+async def get_saved_recommendations(
+    db: AsyncSession,
+    meeting_id: int,
+) -> HalfwayRecommendationResponse | None:
+
+    meeting = await get_meeting(
+        db,
+        meeting_id,
+    )
+
+    if meeting is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="존재하지 않는 모임입니다.",
+        )
+
+    if not meeting.use_halfway:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Halfway 기능이 비활성화된 모임입니다.",
+        )
+
+    return await get_valid_halfway_result(
+        db,
+        meeting_id,
     )
