@@ -15,7 +15,7 @@ const SESSION_KEY = "meetsync-session";
 
 function restoreSession() {
   try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
+    const raw = localStorage.getItem(SESSION_KEY);
 
     if (!raw) return null;
 
@@ -35,7 +35,7 @@ function restoreSession() {
       invite.toUpperCase() !==
       saved.meetingSession.inviteCode
     ) {
-      sessionStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(SESSION_KEY);
       return null;
     }
 
@@ -44,7 +44,7 @@ function restoreSession() {
     return null;
   }
 }
-//Shared meeting UI state with sessionStorage persistence.
+//Shared meeting UI state with localStorage persistence.
 export function MeetingProvider({ children }) {
   const [restored] = useState(restoreSession);
 
@@ -88,11 +88,11 @@ export function MeetingProvider({ children }) {
   useEffect(() => {
     try {
       if (!meetingSession?.id || !meetingSession?.token) {
-        sessionStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(SESSION_KEY);
         return;
       }
 
-      sessionStorage.setItem(
+      localStorage.setItem(
         SESSION_KEY,
         JSON.stringify({
           meetingSession,

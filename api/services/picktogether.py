@@ -3,6 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.cruds import meeting as meeting_crud
 from api.cruds import vote as vote_crud
+from api.cruds.confirmation import get_meeting_for_update
 from api.models.meeting import Meeting
 from api.schemas.vote import (
     MyVoteResponse,
@@ -20,9 +21,16 @@ async def validate_picktogether(
         meeting_id: int,
         require_active: bool = False,
 ) -> Meeting:
-    meeting = await meeting_crud.get_meeting(
-        db, meeting_id
-    )
+    if require_active:
+        meeting = await get_meeting_for_update(
+            db,
+            meeting_id,
+        )
+    else:
+        meeting = await meeting_crud.get_meeting(
+            db,
+            meeting_id,
+        )
 
     if meeting is None:
         raise HTTPException(

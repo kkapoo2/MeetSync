@@ -237,9 +237,14 @@ async def evaluate_candidates(
 async def validate_halfway(
     db: AsyncSession,
     meeting_id: int,
+    *,
+    for_update: bool = False,
 ) -> Meeting:
 
-    meeting = await get_meeting(db, meeting_id)
+    if for_update:
+        meeting = await get_meeting_for_update(db, meeting_id)
+    else:
+        meeting = await get_meeting(db, meeting_id)
 
     if meeting is None:
         raise HTTPException(
